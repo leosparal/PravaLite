@@ -1,0 +1,246 @@
+﻿@page "~/databaze"
+@using Microsoft.AspNetCore.Mvc.Localization
+@inject IViewLocalizer Localizer
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
+@model PravaLite.Pages.DatabazeModel
+@{
+    ViewData["Title"] = Localizer["Title"].Value;
+    ViewData["HeadText"] = Localizer["HeaderText"];
+    var requestToken = Antiforgery.GetAndStoreTokens(HttpContext).RequestToken;
+}
+
+<script type="text/javascript">
+    $(function () {
+        $("#novytestDatum").mask("99.99.9999", { placeholder: "dd.mm.yyyy" })
+            .datepicker({
+                dateFormat: "dd.mm.yy",
+                minDate: -14,
+                maxDate: 0
+            })
+            .datepicker($.datepicker.regional["cs"]);
+
+        $("#typAkce").on('click', function () {
+            $('#cisloPozadavku').prop("disabled", false).val('');
+            $('#poznamka').prop("disabled", false).val('');
+            $('#noveHeslo').prop("disabled", false).val('');
+            $('#zpracujAkci').prop("disabled", false);
+            switch ($(this).val()) {
+                case 'enable':
+                    $('#noveHeslo').prop("disabled", true);
+                    break;
+                case 'disable':
+                    $('#noveHeslo').prop("disabled", true);
+                    break;
+                case 'ChangePassword':
+                    $('#cisloPozadavku').prop("disabled", true);
+                    $('#poznamka').prop("disabled", true);
+                    break;
+                default:
+                    $('#cisloPozadavku').prop("disabled", true);
+                    $('#poznamka').prop("disabled", true);
+                    $('#noveHeslo').prop("disabled", true);
+                    $('#zpracujAkci').prop("disabled", true);
+            }
+        });
+
+        $('#zpracujAkci').on('click', function () {
+            var typAkce = $('#typAkce').val();
+            var cisloPozadavku = $('#cisloPozadavku').val();
+            var poznamka = $('#poznamka').val();
+            var noveHeslo = $('#noveHeslo').val();
+            var databaze = new Array();
+            $("input[id^=db]:checked").each(function () {
+                var id = parseInt($(this).attr("id").substring(3));
+                databaze.push(id);
+            });
+
+            try {
+                if ((typAkce == "ChangePassword" && noveHeslo.length > 0) || typAkce == "enable" || typAkce == "disable") {
+                    $.ajax({
+                        url: 'data/databaze/login-akce',
+                        type: 'post',
+                        data: {
+                            typ: typAkce, 
+                            pozadavek: cisloPozadavku, 
+                            poznamka: poznamka, 
+                            heslo: noveHeslo, 
+                            databaze: databaze.join()
+                        },
+                        headers: {
+                            RequestVerificationToken: '@requestToken'
+                        },
+                        dataType: 'text',
+                        success: function (data) {
+                            $('#novytestDatum').val('');
+                            $('#cisloPozadavku').prop("disabled", false).val('');
+                            $('#poznamka').prop("disabled", false).val('');
+                            $('#noveHeslo').prop("disabled", false).val('');
+                            $('#cisloPozadavku').prop("disabled", true);
+                            $('#poznamka').prop("disabled", true);
+                            $('#noveHeslo').prop("disabled", true);
+                            $('#zpracujAkci').prop("disabled", true);
+                            if (data.length > 0) {
+                                Swal.fire({
+                                    html: data,
+                                    confirmButtonText: 'OK',
+                                    customClass: {
+                                        confirmButton: 'btn-big'
+                                    }
+                                });
+                            } else {
+                                Swal.fire({
+                                    html: '@Localizer["MessageBoxDone"]',
+                                    confirmButtonText: 'OK',
+                                    customClass: {
+                                        confirmButton: 'btn-big'
+                                    }
+                                });
+                            }
+                        }
+                    });
+                } else {
+                    throw 1;
+                }
+            }
+            catch (err) {
+                Swal.fire({
+                    html: '@Localizer["MessageBoxWrongInput"]',
+                    confirmButtonText: 'OK',
+                    icon: "error",
+                    customClass: {
+                        confirmButton: 'btn-big'
+                    }
+                });
+            }
+        });
+
+        var dataHistorieTestu = $('#dataAktivniDatabaze').DataTable({
+            "info": false,
+            "searching": false,
+            "ordering": false,
+            "scrollY": "400px",
+            "scrollCollapse": true,
+            "paging": false,
+            "bLengthChange": false,
+            "language": {
+                "url": "js/datatables-language-cz.json"
+            },
+            "ajax": 'data/databaze/databaze-seznam?aktivni=1',
+            "columns": [
+                {
+                    "data": "IdOsobaAplikaceLogin", render: function (data, type, row) {
+                        return '<input type="checkbox" id="db-' + data + '" />';
+                    }
+                },
+                { "data": "NazevAplikace" },
+                { "data": "Osobalogin" },
+                { "data": "dtLoginOd", render: function (data, type, row, meta) { return data.split(' ')[0]; } },
+                { "data": "Stav" }
+            ]
+        });
+
+        var dataHistorieTestu = $('#dataNeaktivniDatabaze').DataTable({
+            "info": false,
+            "searching": false,
+            "ordering": false,
+            "scrollY": "400px",
+            "scrollCollapse": true,
+            "paging": false,
+            "bLengthChange": false,
+            "language": {
+                "url": "js/datatables-language-cz.json"
+            },
+            "ajax": 'data/databaze/databaze-seznam?aktivni=0',
+            "columns": [
+                { "data": "NazevAplikace" }
+            ]
+        });
+    });
+
+</script>
+
+<div class="main-box" id="data">
+    <div class="main-title">
+        <h2>@Localizer["CurrentRightsHeader"]</h2>
+    </div>
+
+    <div class="part">
+        <div class="part-header">
+            <p>@Localizer["CurrentRightsInfo"]</p>
+        </div>
+        <div class="part-content clearfix">
+            <table class="table-3cols" id="dataAktivniDatabaze">
+                <thead>
+                    <tr>
+                        <th>
+                        </th>
+                        <th>
+                            @Localizer["CurrentRightsTabName"]
+                        </th>
+                        <th>
+                            @Localizer["CurrentRightsTabLogin"]
+                        </th>
+                        <th>
+                            @Localizer["CurrentRightsTabValidFrom"]
+                        </th>
+                        <th>
+                            @Localizer["CurrentRightsTabStatus"]
+                        </th>
+                    </tr>
+                </thead>
+            </table>
+        </div>
+        <div class="part-content clearfix" style="margin-top: 10px;">
+            <div class="validity-box">
+                <div class="i i-typAkce inline-block" style="margin-right: 20px; margin-bottom: 10px;">
+                    @Localizer["CurrentRightsActionType"]&nbsp;
+                    <select name="typAkce" id="typAkce" style="width: 190px;">
+                        <option value=".">...</option>
+                        @foreach (var typ in Model.TypyAkce)
+                        {
+                            <option value="@typ.Key">@typ.Value</option>
+                        }
+                    </select>
+                </div>
+            </div>
+            <div class="validity-box">
+                <div class="i i-cisloPozadavku inline-block" style="margin-right: 20px; margin-bottom: 10px;">
+                    @Localizer["CurrentRightsRequestNo"]&nbsp;<input type="text" id="cisloPozadavku" style="width:100px;" disabled="true" />
+                </div>
+
+                <div class="i i-poznamka inline-block" style="margin-right: 20px; margin-bottom: 10px;">
+                    @Localizer["CurrentRightsNote"]&nbsp;<input type="text" id="poznamka" style="width:200px;" disabled="true" />
+                </div>
+
+                <div class="i i-noveHeslo inline-block" style="margin-right: 20px; margin-bottom: 10px;">
+                    @Localizer["CurrentRightsNewPassword"]&nbsp;<input type="password" id="noveHeslo" style="width:150px;" disabled="true" />
+                </div>
+            </div>
+        </div>
+
+        <div class="main-buttons">
+            <input type="button" class="btn-big" id="zpracujAkci" value="@Localizer["ActionButton"]" disabled="true" />
+        </div>
+    </div>
+
+    <div class="main-title">
+        <h2>@Localizer["RightsRequestHeader"]</h2>
+    </div>
+
+    <div class="part">
+        <div class="part-header">
+            <p>@Localizer["RightsRequestInfo"]</p>
+        </div>
+        <div class="part-content clearfix">
+            <table class="table-3cols" id="dataNeaktivniDatabaze">
+                <thead>
+                    <tr>
+                        <th>
+                            @Localizer["RightsRequestTabName"]
+                        </th>
+                    </tr>
+                </thead>
+            </table>
+        </div>
+    </div>
+</div>

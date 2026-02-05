@@ -1,0 +1,32 @@
+{
+  "Title": {
+    "Values": {
+      "cs-CZ": "Moje práva"
+    }
+  },
+  "HeaderText": {
+    "Values": {
+      "cs-CZ": "Zde uvidíte všechny práva, která Vám přidělil správce aplikace nebo nadřízený. Pro zrychlení můžete využít fulltextové vyhledávání."
+    }
+  },
+  "RightsTabCompany": {
+    "Values": {
+      "cs-CZ": "Firma"
+    }
+  },
+  "RightsTabApplication": {
+    "Values": {
+      "cs-CZ": "Aplikace"
+    }
+  },
+  "RightsTabRight": {
+    "Values": {
+      "cs-CZ": "Právo"
+    }
+  },
+  "RightsTabTooltipDescription": {
+    "Values": {
+      "cs-CZ": "]Popis aplikace:"
+    }
+  }
+}

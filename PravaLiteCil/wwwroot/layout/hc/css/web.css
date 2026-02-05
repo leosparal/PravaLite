@@ -1,0 +1,191 @@
+/* -------------------------------------------
+*
+*  Odkazy
+*
+*/
+
+a           {text-decoration: underline; color: #e2383f;}
+a:hover,
+a:hover,
+a:focus,
+a:active    {text-decoration: none;}
+
+/* -------------------------------------------
+*
+*  Obrazky
+*
+*/
+
+img         	{}
+
+/* -------------------------------------------
+*
+*  Nadpisy
+*
+*/
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6          {
+   margin: 0 0 .5em 0;
+}
+h1          {
+   font-size: 40px;
+   text-transform: uppercase;
+   color: #515151;
+   font-weight: normal;
+   margin-bottom: 15px;
+}
+h2          {
+   font-size: 28px;
+   text-transform: uppercase;
+}
+h3          {
+   font-size: 25px;
+}
+h4          {
+   font-size: 20px;
+}
+
+/* -------------------------------------------
+*
+*  Odstavce/ostatni bloky
+*
+*/
+
+p           {margin: 0 0 1em 0;}
+
+/* -------------------------------------------
+*
+*  Seznamy
+*
+*/
+
+/* -------------------------------------------
+*
+*  Tabulky
+*
+*/
+
+/* -------------------------------------------
+*
+*  Specialitky
+*
+*/
+
+audio:focus,
+video:focus,
+embed:focus,
+object:focus,
+applet:focus         {border: 0; outline: 0;}
+
+/* clearfix */
+.clearfix:before,
+.clearfix:after      {
+    content: ' ';
+    display: table;
+}
+.clearfix:after      {clear: both;}
+.clearfix            {zoom: 1;}
+
+/* inline block */
+.inline-block        {
+   display: -moz-inline-box;
+   display: inline-block;
+   =display: inline;
+   =zoom: 1;
+}
+
+/* -------------------------------------------
+*
+*  Global width
+*
+*/
+
+.content-area						{
+	width: 955px;
+	margin-left: auto;
+	margin-right: auto;
+}
+
+/* -------------------------------------------
+*
+*  Layout
+*
+*/
+
+html                          {
+   margin: 0;
+   padding: 0;
+}
+body                          {
+   margin: 0;
+   padding: 0;
+   font-size: 15px;
+   font-family: Helvetica, arial, sans-serif;
+   color: #2c2b2b;
+   background-color: #e5eaed;
+   line-height: 1.3;
+}
+.page                     		{}
+
+.page-header                	{
+   min-height: 232px;
+}
+.page-header-box              {
+   padding: 57px 0 0 46px;
+}
+.page-logo                    {
+   float: left;
+   margin-right: 67px;
+   margin-bottom: 71px;
+}
+.page-logo a                  {}
+.page-logo img                {
+   margin: 0;
+   padding: 0;
+
+   border: 0;
+   -webkit-border-radius: 0;
+   border-radius: 0;
+   -webkit-box-shadow: none;
+   box-shadow: none;
+   background: none;
+
+   vertical-align: middle;
+}
+.page-header-text             {
+   float: right;
+   width: 751px;
+   color: #515151;
+   font-size: 16px;
+   margin-bottom: 71px;
+}
+.page-header-text h1          {
+   line-height: 1;
+}
+.page-header-text p           {
+   margin: 0;
+}
+
+.page-area                    {
+   margin-bottom: 25px;
+}
+
+.page-footer                 	{
+   color: #515151;
+   font-size: 14px;
+   margin-bottom: 30px;
+}
+.page-footer-box             	{}
+
+.page-copyright              	{
+  float: left;
+}
+
+.page-user                      {
+  float: right;
+}

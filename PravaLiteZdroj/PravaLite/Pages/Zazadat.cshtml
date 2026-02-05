@@ -1,0 +1,1161 @@
+﻿@page "~/zazadat-o-prava"
+@using Microsoft.AspNetCore.Mvc.Localization
+@inject IViewLocalizer Localizer
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
+@model PravaLite.Pages.ZazadatModel
+@{
+	ViewData["Title"] = Localizer["Title"].Value;
+	ViewData["HeadText"] = Localizer["HeaderText"];
+    var requestToken = Antiforgery.GetAndStoreTokens(HttpContext).RequestToken;
+}
+
+<script type="text/javascript">
+	$(function () {
+		var vybraneOsoby = [];
+		var vybranaPrava = [];
+		var akce = 0;
+
+		var dataPodrizeneOsoby = $('#dataPodrizeneOsoby').DataTable({
+			"processing": true,
+			"serverSide": true,
+			"searching": true,
+			"searchDelay": 400,
+			"scrollY": "250px",
+			"scrollCollapse": true,
+			"paging": true,
+			"pageLength": 10,
+			"lengthMenu": [[10, 25, 50, -1], [10, 25, 50, "Vše"]],
+			"language": {
+				"url": "js/datatables-language-cz.json"
+			},
+			"ajax": 'data/common/podrizene-osoby?from=zazadat-o-prava',
+			"columns": [
+				{ "data": "OSCIS" },
+				{ "data": "JMENO" },
+				{ "data": "PRIJMENI" }
+			],
+			"order": [[2, 'asc']],
+			"rowCallback": function (row, data) {
+			    $(row).attr('title', '<small><b>@Localizer["TabTooltipCompany"]</b> ' + data.Firma + '<br /><b>@Localizer["TabTooltipDepartment"]</b> ' + data.Oddeleni + '<br /><b>@Localizer["TabTooltipManager"]</b> ' + data.JmenoNadrizeny + '<br /><b>@Localizer["TabTooltipFunction"]</b> ' + data.funkce + '</small>');
+				$(row).tooltip({
+					"delay": 0,
+					"track": true,
+					"fade": 250,
+					content: function () {
+						return $(this).prop('title'); // Kvůli html v title
+					},
+					open: function (event, ui) {
+					    setTimeout(function () {
+					        $(ui.tooltip).hide('explode');
+					    }, 5000);
+					}
+				});
+				$(row).css('cursor', 'pointer');
+			}
+		});
+
+		var dataVybraneOsoby = $('#dataVybraneOsoby').DataTable({
+			"processing": true,
+			"searching": true,
+			"searchDelay": 400,
+			"scrollY": "250px",
+			"scrollCollapse": true,
+			"paging": true,
+			"pageLength": 10,
+			"lengthMenu": [[10, 25, 50, -1], [10, 25, 50, "Vše"]],
+			"language": {
+				"url": "js/datatables-language-cz.json"
+			},
+			"columns": [
+				{ "data": "OSCIS" },
+				{ "data": "JMENO" },
+				{ "data": "PRIJMENI" }
+			],
+			"rowCallback": function (row, data) {
+			    $(row).attr('title', '<small><b>@Localizer["TabTooltipCompany"]</b> ' + data.Firma + '<br /><b>@Localizer["TabTooltipDepartment"]</b> ' + data.Oddeleni + '<br /><b>@Localizer["TabTooltipManager"]</b> ' + data.JmenoNadrizeny + '<br /><b>@Localizer["TabTooltipFunction"]</b> ' + data.funkce + '</small>');
+				$(row).tooltip({
+					"delay": 0,
+					"track": true,
+					"fade": 250,
+					content: function () {
+						return $(this).prop('title'); // Kvůli html v title
+					},
+					open: function (event, ui) {
+					    setTimeout(function () {
+					        $(ui.tooltip).hide('explode');
+					    }, 5000);
+					}
+				});
+				$(row).css('cursor', 'pointer');
+			}
+		});
+
+		$('#dataPodrizeneOsoby tbody, #dataVybraneOsoby tbody').on('click', 'tr', function () {
+			$(this).toggleClass('selected');
+		});
+
+
+
+		$('#vybraneOsobyPridat').on('click', function () {
+			$('#dataPodrizeneOsoby tbody tr.selected').each(function () {
+				var id = this.id;
+				var index = $.inArray(id, vybraneOsoby);
+				if (index === -1) {
+					vybraneOsoby.push(id);
+					dataVybraneOsoby.rows.add(dataPodrizeneOsoby.rows('#' + id).data()).draw();
+				}
+				$('#' + id).removeClass('selected');
+			});
+			return false;
+		});
+
+		$('#vybraneOsobyPridatVse').on('click', function () {
+			dataVybraneOsoby.ajax.url('data/common/podrizene-osoby?from=zazadat-o-prava').load();
+			return false;
+		});
+
+		$('#vybraneOsobyOdebrat').on('click', function () {
+			$('#dataVybraneOsoby tbody tr.selected').each(function () {
+				var id = this.id;
+				var index = $.inArray(id, vybraneOsoby);
+
+				if (index != -1) {
+					vybraneOsoby.splice(index, 1);
+					$(this).tooltip("close");
+				}
+			});
+			dataVybraneOsoby.rows('.selected').remove().draw();
+			return false;
+		});
+
+		$('#vybraneOsobyOdebratVse').on('click', function () {
+			dataVybraneOsoby.rows().remove().draw();
+			vybraneOsoby = [];
+			return false;
+		});
+
+		$('#dataPodrizeneOsoby tbody').on('dblclick', 'tr', function () {
+		    $(this).tooltip("close");
+		    $(this).toggleClass('selected');
+			$( "#vybraneOsobyPridat" ).trigger( "click" );
+			clearSelection();
+		});
+		$('#dataVybraneOsoby tbody').on('dblclick', 'tr', function () {
+		    $(this).tooltip("close");
+		    $(this).toggleClass('selected');
+			$( "#vybraneOsobyOdebrat" ).trigger( "click" );
+			clearSelection();
+		});
+
+		$('#usePattern').on('ifChanged', function (event) {
+			$('#blokVzory, #blokPresunVzoru').toggle('slow');
+			dataVzory.draw();
+			dataPravaVzoru.draw();
+		});
+
+		var dataVzory = $('#dataVzory').DataTable({
+			"processing": true,
+			"searching": true,
+			"searchDelay": 400,
+			"scrollY": "250px",
+			"scrollCollapse": true,
+			"paging": true,
+			"pageLength": 10,
+			"lengthMenu": [[10, 25, 50, -1], [10, 25, 50, "Vše"]],
+			"language": {
+				"url": "js/datatables-language-cz.json"
+			},
+			"ajax": 'data/zadat/vzory?from=zazadat-o-prava',
+			"columns": [
+				{ "data": "VzorNazev" }
+			],
+			"rowCallback": function (row, data) {
+				$(row).attr('title', '<small>' + data.Popis + '</small>');
+				$(row).tooltip({
+					"delay": 0,
+					"track": true,
+					"fade": 250,
+					content: function () {
+						return $(this).prop('title'); // Kvůli html v title
+					},
+					open: function (event, ui) {
+					    setTimeout(function () {
+					        $(ui.tooltip).hide('explode');
+					    }, 5000);
+					}
+				});
+				$(row).css('cursor', 'pointer');
+			}
+		});
+
+		var dataPravaVzoru = $('#dataPravaVzoru').DataTable({
+			"processing": true,
+			"searching": true,
+			"searchDelay": 400,
+			"scrollY": "250px",
+			"scrollCollapse": true,
+			"paging": true,
+			"pageLength": 10,
+			"lengthMenu": [[10, 25, 50, -1], [10, 25, 50, "Vše"]],
+			"language": {
+				"url": "js/datatables-language-cz.json"
+			},
+		"ajax": 'data/zadat/prava-vzoru?from=zazadat-o-prava&vzor=0',
+			"columns": [
+				{ "data": "NazevAplikace" },
+				{ "data": "NazevSkupinaPrav" }
+			],
+			"columnDefs": [
+				{
+					"targets": [0, 1],
+					"createdCell": function(td, cellData, rowData, row, col) {
+						$(td).css({
+							'max-width': '250px',
+							'overflow-x': 'auto',
+							'white-space': 'nowrap'
+						});
+					}
+				}
+			],
+			"rowCallback": function (row, data) {
+				$(row).attr('title', '<small><b>Název skupiny práv:</b> ' + data.NazevSkupinaPrav + '<hr /><b>@Localizer["TabTooltipAppDescription"]</b> ' + data.PopisAplikace + '<hr /><b>@Localizer["TabTooltipRightsDescription"]</b> ' + data.PopisSkupinaPrav + '<hr /><b>@Localizer["TabTooltipRightsApproves"]</b> ' + data.PravoSchvaluje + '</small>');
+				$(row).tooltip({
+					"delay": 0,
+					"track": true,
+					"fade": 250,
+					content: function () {
+						return $(this).prop('title'); // Kvůli html v title
+					},
+					open: function (event, ui) {
+					    setTimeout(function () {
+					        $(ui.tooltip).hide('explode');
+					    }, 5000);
+					}
+				});
+				$(row).addClass('selected');
+				$(row).css('cursor', 'pointer');
+			},
+			"drawCallback": function (settings) {
+				// $('#dataPravaVzoru tbody tr').addClass('selected');
+			}
+		});
+
+		$('#dataVzory tbody').on('click', 'tr', function () {
+			dataVzory.$('tr.selected').removeClass('selected');
+			$(this).addClass('selected');
+			dataPravaVzoru.ajax.url('data/zadat/prava-vzoru?from=zazadat-o-prava&vzor=' + this.id).load();
+		});
+
+		var dataPrava = $('#dataPrava').DataTable({
+			"processing": true,
+			"serverSide": true,
+			"searching": true,
+			"searchDelay": 400,
+			"scrollY": "250px",
+			"scrollCollapse": true,
+			"paging": true,
+			"pageLength": 10,
+			"lengthMenu": [[10, 25, 50, -1], [10, 25, 50, "Vše"]],
+			"language": {
+				"url": "js/datatables-language-cz.json"
+			},
+		"ajax": 'data/common/aktivni-prava?from=zazadat-o-prava',
+			"columns": [
+				{ "data": "NazevAplikace" },
+				{ "data": "NazevSkupinaPrav" }
+			],
+			"columnDefs": [
+				{
+					"targets": [0, 1],
+					"createdCell": function(td, cellData, rowData, row, col) {
+						$(td).css({
+							'max-width': '250px',
+							'overflow-x': 'auto',
+							'white-space': 'nowrap'
+						});
+					}
+				}
+			],
+			"rowCallback": function (row, data) {
+				$(row).attr('title', '<small><b>Název skupiny práv:</b> ' + data.NazevSkupinaPrav + '<hr /><b>@Localizer["TabTooltipAppDescription"]</b> ' + data.PopisAplikace + '<hr /><b>@Localizer["TabTooltipRightsDescription"]</b> ' + data.PopisSkupinaPrav + '<hr /><b>@Localizer["TabTooltipRightsApproves"]</b> ' + data.PravoSchvaluje + '</small>');
+				$(row).tooltip({
+					"delay": 0,
+					"track": true,
+					"fade": 250,
+					content: function () {
+						return $(this).prop('title'); // Kvůli html v title
+					},
+					open: function (event, ui) {
+					    setTimeout(function () {
+					        $(ui.tooltip).hide('explode');
+					    }, 5000);
+					}
+				});
+				$(row).css('cursor', 'pointer');
+			}
+		});
+
+		var dataVybranaPrava = $('#dataVybranaPrava').DataTable({
+			"processing": true,
+			"searching": true,
+			"searchDelay": 400,
+			"scrollY": "250px",
+			"scrollCollapse": true,
+			"paging": true,
+			"pageLength": 10,
+			"lengthMenu": [[10, 25, 50, -1], [10, 25, 50, "Vše"]],
+			"language": {
+				"url": "js/datatables-language-cz.json"
+			},
+			"columns": [
+				{ "data": "NazevAplikace" },
+				{ "data": "NazevSkupinaPrav" }
+			],
+			"columnDefs": [
+				{
+					"targets": [0, 1],
+					"createdCell": function(td, cellData, rowData, row, col) {
+						$(td).css({
+							'max-width': '250px',
+							'overflow-x': 'auto',
+							'white-space': 'nowrap'
+						});
+					}
+				}
+			],
+			"rowCallback": function (row, data) {
+				$(row).attr('title', '<small><b>Název skupiny práv:</b> ' + data.NazevSkupinaPrav + '<hr /><b>@Localizer["TabTooltipAppDescription"]</b> ' + data.PopisAplikace + '<hr /><b>@Localizer["TabTooltipRightsDescription"]</b> ' + data.PopisSkupinaPrav + '<hr /><b>@Localizer["TabTooltipRightsApproves"]</b> ' + data.PravoSchvaluje + '</small>');
+				$(row).tooltip({
+					"delay": 0,
+					"track": true,
+					"fade": 250,
+					content: function () {
+						return $(this).prop('title'); // Kvůli html v title
+					},
+					open: function (event, ui) {
+					    setTimeout(function () {
+					        $(ui.tooltip).hide('explode');
+					    }, 5000);
+					}
+				});
+				$(row).css('cursor', 'pointer');
+			}
+		});
+
+		$('#dataPravaVzoru tbody, #dataPrava tbody, #dataVybranaPrava tbody').on('click', 'tr', function () {
+			$(this).toggleClass('selected');
+		});
+
+		$('#pravaVzoruPridat').on('click', function () {
+			$('#dataPravaVzoru tbody tr.selected').each(function () {
+				var id = this.id;
+				var index = $.inArray(id, vybranaPrava);
+
+				if (index === -1) {
+					dataVybranaPrava.rows.add(dataPravaVzoru.rows('#' + id).data());
+					dataPravaVzoru.rows('#' + id).remove();
+					vybranaPrava.push(id);
+				}
+			});
+
+			dataPravaVzoru.draw();
+			dataVybranaPrava.draw();
+			return false;
+		});
+
+		$('#vybranaPravaPridat').on('click', function () {
+			$('#dataPrava tbody tr.selected').each(function () {
+				var id = this.id;
+				var index = $.inArray(id, vybranaPrava);
+
+				if (index === -1) {
+					dataVybranaPrava.rows.add(dataPrava.rows('#' + id).data());
+					vybranaPrava.push(id);
+				}
+				$('#' + id).removeClass('selected');
+			});
+
+			dataVybranaPrava.draw();
+			return false;
+		});
+
+		$('#vybranaPravaOdebrat').on('click', function () {
+			$('#dataVybranaPrava tbody tr.selected').each(function () {
+				var id = this.id;
+				var index = $.inArray(id, vybranaPrava);
+
+				if (index > -1) {
+					vybranaPrava.splice(index, 1);
+				}
+			});
+			dataVybranaPrava.rows('.selected').remove().draw();
+			return false;
+		});
+
+		$('#dataPrava tbody').on('dblclick', 'tr', function () {
+		    $(this).tooltip("close");
+			$(this).toggleClass('selected');
+			$( "#vybranaPravaPridat" ).trigger( "click" );
+			clearSelection();
+		});
+		$('#dataVybranaPrava tbody').on('dblclick', 'tr', function () {
+		    $(this).tooltip("close");
+			$(this).toggleClass('selected');
+			$( "#vybranaPravaOdebrat" ).trigger( "click" );
+			clearSelection();
+		});
+
+		var dataRekapitulaceZadostiOk = $('#dataRekapitulaceZadostiOk').DataTable({
+			"processing": true,
+			"searching": false,
+			"searchDelay": 400,
+			"paging": false,
+			"pageLength": 10,
+			"bLengthChange": false,
+			"info": false,
+			"order": [[1, 'desc'], [4, 'asc'], [5, 'asc']],
+			"language": {
+				"url": "js/datatables-language-cz.json"
+			},
+			"columns": [
+				{
+					"className": "dt-body-center",
+					"orderable": false,
+					"data": null,
+					"render": function (data, type, row) {
+						var img = '';
+						if (data.Priority == '9') {
+							img += '<img class="messageIcon" style="width:16px;height:16px;" src="img/information.png" />';
+						} else if (data.Priority == '10') {
+							img += '<img class="messageIcon" style="width:16px;height:16px;" src="img/exclamation.png" />';
+						} else if (data.Priority == '16') {
+							img += '<img class="messageIcon" style="width:16px;height:16px;" src="img/error.png" />';
+						} else {
+							img += '<img class="messageIcon" style="width:16px;height:16px;" src="img/accept.png" />';
+						}
+						img += '<img class="commentIcon" style="width:16px;height:16px;" src="img/empty.png" />';
+						return img;
+					},
+					"width": "15px"
+				},
+				{ "data": "Priority", "visible": false },
+				{ "data": "OSCIS", "width": "0" },
+				{ "data": "JMENO" },
+				{ "data": "PRIJMENI" },
+				{
+					"data": null,
+					"render": function (data, type, row) {
+					    var img = '';
+					    if (data.FirmaAplikace == 'AB') {
+					        img += '<img class="logoIcon" style="width:37px;height:16px;margin-right:5px;" src="layout/ab/css/logo_mini.png" />';
+					    } else if (data.FirmaAplikace == 'HC') {
+					        img += '<img class="logoIcon" style="width:28px;height:16px;margin-right:14px;" src="layout/hc/css/logo_mini.png" />';
+					    }
+					    return img + data.NazevAplikace;
+					}
+				},
+				{ "data": "NazevSkupinaPrav" }
+			],
+			"rowCallback": function (row, data) {
+				if (data.Priority !== '' && data.Priority !== '1') {
+					$(row).hide();
+				}
+				if (data.Hlaseni.length > 0) {
+					$(row).attr('title', '<small>' + data.Hlaseni + '</small>');
+					$(row).tooltip({
+						"delay": 0,
+						"track": true,
+						"fade": 250,
+						content: function () {
+							return $(this).prop('title'); // Kvůli html v title
+						},
+						open: function (event, ui) {
+						    setTimeout(function () {
+						        $(ui.tooltip).hide('explode');
+						    }, 5000);
+						}
+					});
+				}
+				$(row).css('cursor', 'pointer');
+				akce = data.idAkce;
+			},
+			"drawCallback": function (row, data) {
+				var table = $(this.api().table().node());
+				$('.rekapitulaceZadostiOk').show();
+				if (table.find('tbody tr:visible').length === 0) {
+					table.closest('.rekapitulaceZadostiOk').hide();
+				}
+			}
+		});
+
+		var dataRekapitulaceZadostiAddDetails = $('#dataRekapitulaceZadostiAddDetails').DataTable({
+			"processing": true,
+			"searching": false,
+			"searchDelay": 400,
+			"paging": false,
+			"pageLength": 10,
+			"bLengthChange": false,
+			"info": false,
+			"order": [[1, 'desc'], [4, 'asc'], [5, 'asc']],
+			"language": {
+				"url": "js/datatables-language-cz.json"
+			},
+			"columns": [
+				{
+					"className": "dt-body-center",
+					"orderable": false,
+					"data": null,
+					"render": function (data, type, row) {
+						var img = '';
+						if (data.Priority == '9') {
+							img += '<img class="messageIcon" style="width:16px;height:16px;" src="img/information.png" />';
+						} else if (data.Priority == '10') {
+							img += '<img class="messageIcon" style="width:16px;height:16px;" src="img/exclamation.png" />';
+						} else if (data.Priority == '16') {
+							img += '<img class="messageIcon" style="width:16px;height:16px;" src="img/error.png" />';
+						} else {
+							img += '<img class="messageIcon" style="width:16px;height:16px;" src="img/accept.png" />';
+						}
+						img += '<img class="commentIcon" style="width:16px;height:16px;" src="img/empty.png" />';
+						return img;
+					},
+					"width": "15px"
+				},
+				{ "data": "Priority", "visible": false },
+				{ "data": "OSCIS", "width": "0" },
+				{ "data": "JMENO" },
+				{ "data": "PRIJMENI" },
+				{
+					"data": null,
+					"render": function (data, type, row) {
+						var img = '';
+						if (data.FirmaAplikace == 'AB') {
+							img += '<img class="logoIcon" style="width:37px;height:16px;margin-right:5px;" src="layout/ab/css/logo_mini.png" />';
+						} else if (data.FirmaAplikace == 'HC') {
+							img += '<img class="logoIcon" style="width:28px;height:16px;margin-right:14px;" src="layout/hc/css/logo_mini.png" />';
+						}
+						return img + data.NazevAplikace;
+					}
+				},
+				{ "data": "NazevSkupinaPrav" }
+			],
+			"rowCallback": function (row, data) {
+				if (data.Priority !== '10') {
+					$(row).hide();
+				}
+
+				if (data.Hlaseni.length > 0) {
+					$(row).attr('title', '<small>' + data.Hlaseni + '</small>');
+					$(row).tooltip({
+						"delay": 0,
+						"track": true,
+						"fade": 250,
+						content: function () {
+							return $(this).prop('title'); // Kvůli html v title
+						},
+						open: function (event, ui) {
+							setTimeout(function () {
+								$(ui.tooltip).hide('explode');
+							}, 5000);
+						}
+					});
+				}
+				$(row).css('cursor', 'pointer');
+				akce = data.idAkce;
+			},
+			"drawCallback": function (row, data) {
+				var table = $(this.api().table().node());
+				$('.rekapitulaceZadostiAddDetails').show();
+				if (table.find('tbody tr:visible').length === 0) {
+					table.closest('.rekapitulaceZadostiAddDetails').hide();
+				}
+			}
+		});
+
+		var dataRekapitulaceZadostiError = $('#dataRekapitulaceZadostiError').DataTable({
+			"processing": true,
+			"searching": false,
+			"searchDelay": 400,
+			"paging": false,
+			"pageLength": 10,
+			"bLengthChange": false,
+			"info": false,
+			"order": [[1, 'desc'], [4, 'asc'], [5, 'asc']],
+			"language": {
+				"url": "js/datatables-language-cz.json"
+			},
+			"columns": [
+				{
+					"className": "dt-body-center",
+					"orderable": false,
+					"data": null,
+					"render": function (data, type, row) {
+						var img = '';
+						if (data.Priority == '9') {
+							img += '<img class="messageIcon" style="width:16px;height:16px;" src="img/information.png" />';
+						} else if (data.Priority == '10') {
+							img += '<img class="messageIcon" style="width:16px;height:16px;" src="img/exclamation.png" />';
+						} else if (data.Priority == '16') {
+							img += '<img class="messageIcon" style="width:16px;height:16px;" src="img/error.png" />';
+						} else {
+							img += '<img class="messageIcon" style="width:16px;height:16px;" src="img/accept.png" />';
+						}
+						img += '<img class="commentIcon" style="width:16px;height:16px;" src="img/empty.png" />';
+						return img;
+					},
+					"width": "15px"
+				},
+				{ "data": "Priority", "visible": false },
+				{ "data": "OSCIS", "width": "0" },
+				{ "data": "JMENO" },
+				{ "data": "PRIJMENI" },
+				{
+					"data": null,
+					"render": function (data, type, row) {
+						var img = '';
+						if (data.FirmaAplikace == 'AB') {
+							img += '<img class="logoIcon" style="width:37px;height:16px;margin-right:5px;" src="layout/ab/css/logo_mini.png" />';
+						} else if (data.FirmaAplikace == 'HC') {
+							img += '<img class="logoIcon" style="width:28px;height:16px;margin-right:14px;" src="layout/hc/css/logo_mini.png" />';
+						}
+						return img + data.NazevAplikace;
+					}
+				},
+				{ "data": "NazevSkupinaPrav" }
+			],
+			"rowCallback": function (row, data) {
+				if (data.Priority !== '16') {
+					$(row).hide();
+				}
+
+				if (data.Hlaseni.length > 0) {
+					$(row).attr('title', '<small>' + data.Hlaseni + '</small>');
+					$(row).tooltip({
+						"delay": 0,
+						"track": true,
+						"fade": 250,
+						content: function () {
+							return $(this).prop('title'); // Kvůli html v title
+						},
+						open: function (event, ui) {
+							setTimeout(function () {
+								$(ui.tooltip).hide('explode');
+							}, 5000);
+						}
+					});
+				}
+				$(row).css('cursor', 'pointer');
+				akce = data.idAkce;
+			},
+			"drawCallback": function (row, data) {
+				var table = $(this.api().table().node());
+				$('.rekapitulaceZadostiError').show();
+				if (table.find('tbody tr:visible').length === 0) {
+					table.closest('.rekapitulaceZadostiError').hide();
+				}
+			}
+		});
+
+		$('#zkontrolovatPozadavky').on('click', function () {
+			if (vybraneOsoby.length > 0 && vybranaPrava.length > 0) {
+				$.ajax({
+					url: 'data/zadat/rekapitulace-zadosti',
+					type: 'post',
+					data: { "o": vybraneOsoby.join(';'), "p": vybranaPrava.join(';') },
+					headers: {
+						RequestVerificationToken: '@requestToken'
+					},
+					dataType: 'json',
+					success: function (data) {
+						if (!data.results.some(item => !item.success)) {
+							akce = data.akce;
+
+							$('#blokRekapitulace').show();
+							$('#blokRekapitulaceBtn').show();
+							$('html, body').animate({
+								scrollTop: $("#blokRekapitulace").offset().top
+							}, 2000);
+
+							dataRekapitulaceZadostiOk.ajax.url('data/zadat/rekapitulace-zadosti-shrnuti?a=' + akce).load();
+							dataRekapitulaceZadostiAddDetails.ajax.url('data/zadat/rekapitulace-zadosti-shrnuti?a=' + akce).load();
+							dataRekapitulaceZadostiError.ajax.url('data/zadat/rekapitulace-zadosti-shrnuti?a=' + akce).load();
+						} else {
+							Swal.fire({
+								html: '@Localizer["MessageBoxError"]<br>' + data.results.map(item => item.message).join('<br>'),
+								confirmButtonText: 'OK',
+								icon: 'error',
+								customClass: {
+									confirmButton: 'btn-big'
+								},
+							});
+						}
+					}
+				});
+			} else {
+				Swal.fire({
+					html: '@Localizer["MessageBoxNoRightOrPerson"]',
+					confirmButtonText: 'OK',
+					icon: "error",
+					customClass: {
+						confirmButton: 'btn-big'
+					}
+				});
+			}
+		});
+
+		$('#zalozitPozadavky').on('click', function () {
+			if (akce > 0) {
+				if ($('#dataRekapitulaceZadostiAddDetails tr img[src*="exclamation"]').length == 0) {
+					$.ajax({
+						url: 'data/common/potvrzeni-zadosti',
+						type: 'post',
+						data: {
+							akce: akce,
+							text: $('#summary').val()
+						},
+						headers: {
+							RequestVerificationToken: '@requestToken'
+						},
+						dataType: 'json',
+						success: function (data) {
+							if (!data.some(item => !item.success)) {
+								window.location.href = "ok";
+							} else {
+								Swal.fire({
+									html: '@Localizer["MessageBoxError"]<br>' + data.map(item => item.message).join('<br>'),
+									confirmButtonText: 'OK',
+									icon: 'error',
+									customClass: {
+										confirmButton: 'btn-big'
+									},
+								});
+							}
+						}
+					});
+				} else {
+					Swal.fire({
+						html: '@Localizer["MessageBoxRecapCommentError"]',
+						confirmButtonText: 'OK',
+						icon: "error",
+						customClass: {
+							confirmButton: 'btn-big'
+						}
+					});
+				}
+			} else {
+				Swal.fire({
+					html: '@Localizer["MessageBoxNoRecords"]',
+					confirmButtonText: 'OK',
+					icon: "error",
+					customClass: {
+						confirmButton: 'btn-big'
+					}
+				});
+			}
+		});
+
+		$('#dialogKomentar').dialog({
+			autoOpen: false,
+			width: 550,
+			buttons: [
+			{
+				text: '@Localizer["BtnSave"]',
+				click: function () {
+					if ($('#dKomentarText').val().length > 3) {
+						$(this).dialog("close");
+						$.ajax({
+							url: 'data/common/upresneni-pozadavku',
+							type: 'post',
+							data: {
+								detail: $('#dKomentarPozadavek').val(),
+								text: $('#dKomentarText').val()
+							},
+							headers: {
+								RequestVerificationToken: '@requestToken'
+							},
+							dataType: 'json',
+							success: function (data) {
+								if (!data.some(item => !item.success)) {
+									var imgMessage = $('#dataRekapitulaceZadostiAddDetails tr.selected img.messageIcon');
+									imgMessage.fadeOut('fast', function () {
+										imgMessage.attr('src', imgMessage.attr("src").replace("exclamation.png", "accept.png"));
+										imgMessage.fadeIn('fast');
+									});
+									var imgComment = $('#dataRekapitulaceZadostiAddDetails tr.selected img.commentIcon');
+									imgComment.fadeOut('fast', function () {
+										imgComment.attr('src', imgComment.attr("src").replace("empty.png", "comment.png"));
+										imgComment.attr('title', $('#dKomentarText').val());
+										imgComment.fadeIn('fast');
+									});
+									$('#dataRekapitulaceZadostiAddDetails tr.selected').attr('title', '');
+									dataRekapitulaceZadostiAddDetails.$('tr.selected').removeClass('selected');
+								} else {
+									Swal.fire({
+										html: '@Localizer["MessageBoxError"]<br>' + data.map(item => item.message).join('<br>'),
+										confirmButtonText: 'OK',
+										icon: 'error',
+										customClass: {
+											confirmButton: 'btn-big'
+										},
+									});
+								}
+							}
+						});
+					} else {
+						Swal.fire({
+							html: '@Localizer["MessageBoxNCommentError"]',
+							confirmButtonText: 'OK',
+							icon: "error",
+							customClass: {
+								confirmButton: 'btn-big'
+							}
+						});
+					}
+				}
+			},
+			{
+					text: '@Localizer["BtnCancel"]',
+				click: function () {
+					$(this).dialog("close");
+					dataRekapitulaceZadostiAddDetails.$('tr.selected').removeClass('selected');
+				}
+			}
+			]
+		});
+
+		$('#dataRekapitulaceZadostiAddDetails tbody').on('click', 'tr', function () {
+			if ($("img.messageIcon", this).attr("src").indexOf("information.png") == -1) {
+				dataRekapitulaceZadostiAddDetails.$('tr.selected').removeClass('selected');
+			    $(this).addClass('selected');
+			    var komentar = '';
+			    try { komentar = $(this).find('.commentIcon').attr('title'); } catch (err) { }
+				$('#dKomentarPozadavek').val(this.id);
+				$('#dKomentarText').val(komentar);
+				$("#dialogKomentar").dialog("open");
+			}
+		});
+
+		$("[title]").mouseleave( function () {
+			$(this).tooltip( "close" );
+		});
+		$("[title]").on("remove", function () {
+		    $(this).tooltip("close");
+		});
+	});
+
+	function clearSelection() {
+		if(document.selection && document.selection.empty) {
+			document.selection.empty();
+		} else if(window.getSelection) {
+			var sel = window.getSelection();
+			sel.removeAllRanges();
+		}
+	}
+</script>
+
+<div class="main-box">
+	<div class="main-title">
+		<h2>@Localizer["RequestHeader"]</h2>
+	</div>
+
+	<div class="part">
+		<div class="part-header">
+			<p>@Localizer["RequestInfo"]</p>
+		</div>
+		<div class="part-content clearfix">
+
+			<div class="move-rl-tables clearfix">
+				<div class="col-left table-1">
+					<h4>@Localizer["RequestTabHeader"]</h4>
+					<table class="table-3cols" id="dataPodrizeneOsoby">
+						<thead>
+							<tr>
+								<th>
+									@Localizer["TabNo"]
+								</th>
+								<th>
+									@Localizer["TabFirstName"]
+								</th>
+								<th>
+									@Localizer["TabLastName"]
+								</th>
+							</tr>
+						</thead>
+					</table>
+
+				</div>
+
+				<div class="move-btns">
+					<a href="#" class="btn-move btn-toleft" id="vybraneOsobyPridat" title="@Localizer["PersonsAdd"]">&lt;</a>
+					<a href="#" class="btn-move-all btn-toleft" id="vybraneOsobyPridatVse" title="@Localizer["PersonsAddAll"]">&lt;&lt;</a>
+					<a href="#" class="btn-move btn-toright" id="vybraneOsobyOdebrat" title="@Localizer["PersonsRemove"]">&gt;</a>
+					<a href="#" class="btn-move-all btn-toright" id="vybraneOsobyOdebratVse" title="@Localizer["PersonsRemoveAll"]">&gt;&gt;</a>
+				</div>
+
+				<div class="col-right table-2">
+					<h4>@Localizer["PersonTabHeader"]</h4>
+					<table class="table-3cols" id="dataVybraneOsoby">
+						<thead>
+							<tr>
+								<th>
+									@Localizer["TabNo"]
+								</th>
+								<th>
+									@Localizer["TabFirstName"]
+								</th>
+								<th>
+									@Localizer["TabLastName"]
+								</th>
+							</tr>
+						</thead>
+					</table>
+
+				</div>
+			</div>
+
+		</div>
+	</div>
+
+	<hr class="hr">
+
+	<div class="part">
+		<div class="part-header">
+			<h3>@Localizer["RightsHeader"]</h3>
+		</div>
+		<div class="part-content clearfix">
+
+			<div class="switch-control">
+				<label for="use-pattern">
+					<input type="checkbox" name="use-pattern" id="usePattern">
+					@Localizer["RightsUsePattern"]
+				</label>
+			</div>
+			<!-- nasledujici div.switch-content zobrazovat/schovavat podle checkboxu vyse -->
+			<div class="move-rl-tables clearfix" id="blokVzory" style="display:none;">
+				<p style="margin-top:0.5em;">@Localizer["RightsPatternInfo"]</p>
+				<div class="col-left table-1">
+
+					<table class="table-3cols" id="dataVzory">
+						<thead>
+							<tr>
+								<th>
+									@Localizer["RightsPatternTabName"]
+								</th>
+							</tr>
+						</thead>
+					</table>
+
+				</div>
+
+				<div class="col-right table-2">
+
+					<table class="table-3cols" id="dataPravaVzoru">
+						<thead>
+							<tr>
+								<th>
+									@Localizer["TabApplicationName"]
+								</th>
+								<th>
+									@Localizer["TabGroupName"]
+								</th>
+							</tr>
+						</thead>
+					</table>
+
+				</div>
+			</div>
+		</div>
+
+		<div class="part-content clearfix" id="blokPresunVzoru" style="display:none;">
+
+			<div class="col-right move-tb-tables">
+				<div class="move-btns">
+					<a href="#" class="btn-move btn-tobottom" id="pravaVzoruPridat">@Localizer["BtnDown"]</a>
+				</div>
+			</div>
+
+		</div>
+
+		<div class="part-content clearfix">
+
+			<div class="move-rl-tables clearfix">
+				<p style="margin-top:0.5em;">@Localizer["TabTransferInfo"]</p>
+				<div class="col-left table-1">
+
+					<table class="table-3cols" id="dataPrava">
+						<thead>
+							<tr>
+								<th>
+									@Localizer["TabApplicationName"]
+								</th>
+								<th>
+									@Localizer["TabGroupName"]
+								</th>
+							</tr>
+						</thead>
+					</table>
+
+				</div>
+
+				<div class="move-btns">
+					<a href="#" class="btn-move btn-toleft" id="vybranaPravaPridat">&lt;</a>
+					<a href="#" class="btn-move btn-toright" id="vybranaPravaOdebrat">&gt;</a>
+				</div>
+
+				<div class="col-right table-2">
+
+					<table class="table-3cols" id="dataVybranaPrava">
+						<thead>
+							<tr>
+								<th>
+									@Localizer["TabApplicationName"]
+								</th>
+								<th>
+									@Localizer["TabGroupName"]
+								</th>
+							</tr>
+						</thead>
+					</table>
+
+				</div>
+			</div>
+
+		</div>
+	</div>
+
+</div>
+
+<div class="main-buttons">
+	<input type="button" class="btn-big" id="zkontrolovatPozadavky" value="@Localizer["BtnCheck"]">
+</div>
+
+<br />
+<div class="main-box" id="blokRekapitulace" style="display:none;">
+	<div class="main-title">
+		<h2>@Localizer["RecapHeader"]</h2>
+	</div>
+
+	<div class="part rekapitulaceZadostiOk">
+		<div class="part-header">
+			<p>@Localizer["RecapInfoOk"]</p>
+		</div>
+		<div class="part-content clearfix">
+			<table id="dataRekapitulaceZadostiOk">
+				<thead>
+					<tr>
+						<th>
+
+						</th>
+						<th>
+
+						</th>
+						<th>
+							@Localizer["TabNo"]
+						</th>
+						<th>
+							@Localizer["TabFirstName"]
+						</th>
+						<th>
+							@Localizer["TabLastName"]
+						</th>
+						<th>
+							@Localizer["TabApplication"]
+						</th>
+						<th>
+							@Localizer["TabGroup"]
+						</th>
+					</tr>
+				</thead>
+			</table>
+		</div>
+	</div>
+
+	<div class="part rekapitulaceZadostiAddDetails">
+		<div class="part-header">
+			<p>@Localizer["RecapInfoAddDetails"]</p>
+		</div>
+		<div class="part-content clearfix">
+			<table id="dataRekapitulaceZadostiAddDetails">
+				<thead>
+					<tr>
+						<th>
+
+						</th>
+						<th>
+
+						</th>
+						<th>
+							@Localizer["TabNo"]
+						</th>
+						<th>
+							@Localizer["TabFirstName"]
+						</th>
+						<th>
+							@Localizer["TabLastName"]
+						</th>
+						<th>
+							@Localizer["TabApplication"]
+						</th>
+						<th>
+							@Localizer["TabGroup"]
+						</th>
+					</tr>
+				</thead>
+			</table>
+		</div>
+	</div>
+
+	<div class="part rekapitulaceZadostiError">
+		<div class="part-header">
+			<p>@Localizer["RecapInfoError"]</p>
+		</div>
+		<div class="part-content clearfix">
+			<table id="dataRekapitulaceZadostiError">
+				<thead>
+					<tr>
+						<th>
+
+						</th>
+						<th>
+
+						</th>
+						<th>
+							@Localizer["TabNo"]
+						</th>
+						<th>
+							@Localizer["TabFirstName"]
+						</th>
+						<th>
+							@Localizer["TabLastName"]
+						</th>
+						<th>
+							@Localizer["TabApplication"]
+						</th>
+						<th>
+							@Localizer["TabGroup"]
+						</th>
+					</tr>
+				</thead>
+			</table>
+		</div>
+	</div>
+
+	<div class="part">
+		<div class="part summary">
+			<div class="part-content clearfix">
+				<p>@Localizer["CommentInfo"]</p>
+				<div class="fulltext">
+					<textarea id="summary" placeholder="@Localizer["CommentPlaceholder"]"></textarea>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+<div class="main-buttons" id="blokRekapitulaceBtn" style="display:none;">
+	<input type="button" class="btn-big" id="zalozitPozadavky" value="@Localizer["BtnCreate"]">
+</div>
+
+<div id="dialogKomentar" title="@Localizer["DialogCommentHeader"]">
+	<p>@Localizer["DialogCommentInfo"]<br /><textarea rows="4" cols="50" id="dKomentarText" placeholder="@Localizer["CommentPlaceholder"]"></textarea><input type="hidden" id="dKomentarPozadavek" /></p>
+</div>

@@ -1,0 +1,29 @@
+﻿@page
+@using Microsoft.AspNetCore.Mvc.Localization
+@inject IViewLocalizer Localizer
+@model PravaLite.Pages.NapovedaModel
+@{
+    ViewData["Title"] = Localizer["Title"].Value;
+    ViewData["HeadText"] = Localizer["HeaderText"];
+}
+
+<div class="main-box">
+    <div class="part">
+        <div class="part-content">
+            <p>
+                @Localizer["Text"]
+            </p>
+            <ul>
+                <li><a class="fancybox-media" href="http://www.youtube.com/watch?v=6fKfAEthjaE">Žádost o práva</a></li>
+                <li><a class="fancybox-media" href="http://www.youtube.com/watch?v=U-fsQ7Bh3cM">Schválení práv</a></li>
+                <li><a class="fancybox-media" href="http://www.youtube.com/watch?v=rTCHzq7thFo">Zrušení práv</a></li>
+                <li><a class="fancybox-media" href="http://www.youtube.com/watch?v=hzV6FaJNJHU">Zrušení práv - konec pracovního poměru</a></li>
+                <li><a class="fancybox-media" href="http://www.youtube.com/watch?v=JgZFrOW9CEM">Delegace práv</a></li>
+                <li><a class="fancybox-media" href="http://www.youtube.com/watch?v=oo69EVcdvgU">Zrušení delegace</a></li>
+                <li><a class="fancybox-media" href="http://www.youtube.com/watch?v=iA8D7S04SqQ">Moje požadavky</a></li>
+                <li><a class="fancybox-media" href="http://www.youtube.com/watch?v=yvh1nq6Ocjg">Práva podřízených osob</a></li>
+                <li><a class="fancybox-media" href="http://www.youtube.com/watch?v=goPu2PAbb8s">Všechna práva</a></li>
+            </ul>
+        </div>
+    </div>
+</div>

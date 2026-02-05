@@ -1,0 +1,92 @@
+{
+	"Title": {
+		"Values": {
+			"cs-CZ": "Databáze"
+		}
+	},
+	"HeaderText": {
+		"Values": {
+			"cs-CZ": "Zde si můžete aktivovat přístup do vybrané databáze, případně změnit heslo ve vybraných databázích."
+		}
+	},
+	"CurrentRightsHeader": {
+		"Values": {
+			"cs-CZ": "Databáze do kterých máte práva"
+		}
+	},
+	"CurrentRightsInfo": {
+		"Values": {
+			"cs-CZ": "Vyberte databáze na kterých chcete provádět akci, zvolte typ akce, zadejte číslo helpdesk požadavku nebo poznámku, případně nové heslo."
+		}
+	},
+	"CurrentRightsTabName": {
+		"Values": {
+			"cs-CZ": "Název"
+		}
+	},
+	"CurrentRightsTabLogin": {
+		"Values": {
+			"cs-CZ": "Login"
+		}
+	},
+	"CurrentRightsTabValidFrom": {
+		"Values": {
+			"cs-CZ": "Platný od"
+		}
+	},
+	"CurrentRightsTabStatus": {
+		"Values": {
+			"cs-CZ": "Stav"
+		}
+	},
+	"CurrentRightsActionType": {
+		"Values": {
+			"cs-CZ": "Typ akce"
+		}
+	},
+	"CurrentRightsRequestNo": {
+		"Values": {
+			"cs-CZ": "Číslo požadavku"
+		}
+	},
+	"CurrentRightsNote": {
+		"Values": {
+			"cs-CZ": "Poznámka"
+		}
+	},
+	"CurrentRightsNewPassword": {
+		"Values": {
+			"cs-CZ": "Nové heslo"
+		}
+	},
+	"ActionButton": {
+		"Values": {
+			"cs-CZ": "Zpracuj akci"
+		}
+	},
+	"RightsRequestHeader": {
+		"Values": {
+			"cs-CZ": "Databáze do kterých ještě nemáte práva"
+		}
+	},
+	"RightsRequestInfo": {
+		"Values": {
+			"cs-CZ": "O přístupy do těchto databází, si ještě můžete požádat."
+		}
+	},
+	"RightsRequestTabName": {
+		"Values": {
+			"cs-CZ": "Název"
+		}
+	},
+	"MessageBoxDone": {
+		"Values": {
+			"cs-CZ": "Akce provedena"
+		}
+	},
+	"MessageBoxWrongInput": {
+		"Values": {
+			"cs-CZ": "Byly zadány chybné údaje!"
+		}
+	}
+}

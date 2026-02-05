@@ -1,0 +1,112 @@
+﻿@page
+@using PravaLite.Common;
+@using PravaLite.Infrastructure
+@using Microsoft.AspNetCore.Mvc.Localization
+@inject IViewLocalizer Localizer
+
+@model IndexModel
+@{
+    ViewData["Title"] = null;
+    ViewData["HeadText"] = Localizer["HeaderText"];
+}
+
+@if (@Model.DelegationFromAnotherUser.Count > 0)
+{
+    <div class="main-box main-menu" style="color:red;">
+        @Localizer["DelegationFrom"]:&nbsp;
+        @for (var i = 0; i < Model.DelegationFromAnotherUser.Count; i++)
+        {
+            var delegation = Model.DelegationFromAnotherUser[i];
+            @(delegation.User + " (")
+            @(delegation.From is not null ? ((DateTime)delegation.From!).ToString("dd.MM.yyyy") : Localizer["DelegationUnlimited"])
+            @(" - ")
+            @(delegation.To is not null ? ((DateTime)delegation.To!).ToString("dd.MM.yyyy") : Localizer["DelegationUnlimited"])
+            @(")")
+            @(i + 1 < Model.DelegationFromAnotherUser.Count ? "; " : "")
+        }
+    </div>
+}
+
+<div class="main-box main-menu">
+    <ul class="clearfix">
+        <li class="i i-request @(Model.CurrentUser.CanRequestRights()  ? "" : "disabled")" id="mReqest">            
+            <a asp-page="Zazadat" title="@Localizer["BlockRequestRights"].Value.StripHTML()">
+                <span class="i-box">
+                    <span class="i-name inline-block inline-block">@Localizer["BlockRequestRights"]</span>
+                </span>
+            </a>
+        </li>
+        <li class="i i-approve @(Model.CurrentUser.CanApproveRights()  ? "" : "disabled") messages" id="mApprove">
+            <a asp-page="Schvaleni" title="@Localizer["BlockApproveRights"].Value.StripHTML()">
+                <span class="i-box">
+                    <span class="i-name inline-block">@Localizer["BlockApproveRights"]</span>
+                </span>
+            </a>
+            <span class="i-messages-count" id="approveCount">@Model.ApproveCount</span>
+        </li>
+        <li class="i i-cancel @(Model.CurrentUser.CanCancelRights()  ? "" : "disabled") messages" id="mCancel">
+            <a asp-page="Zrusit" title="@Localizer["BlockCancelRights"].Value.StripHTML()">
+                <span class="i-box">
+                    <span class="i-name inline-block">@Localizer["BlockCancelRights"]</span>
+                </span>
+            </a>
+            <span class="i-messages-count" id="cancelCount">@Model.CancelCount</span>
+        </li>
+        <li class="i i-delegation @(Model.CurrentUser.CanDelegateRights()  ? "" : "disabled")  @(Model.HasDelegatedRights ? " messages" : "")" id="mDelegation">
+            <a asp-page="Delegace" title="@Localizer["BlockDelegateRights"].Value.StripHTML()">
+                <span class="i-box">
+                    <span class="i-name inline-block">@Localizer["BlockDelegateRights"]</span>
+                </span>
+            </a>
+            @if (@Model.HasDelegatedRights)
+            {
+                    <span class="i-messages-count" id="delagationMark">&#10004;</span>
+            }
+        </li>
+        <li class="i i-myrights @(Model.CurrentUser.IsAuthorized()  ? "" : "disabled")" id="mMyrights">
+            <a asp-page="MojePrava" title="@Localizer["BlockMyRights"].Value.StripHTML()">
+                <span class="i-box">
+                    <span class="i-name inline-block">@Localizer["BlockMyRights"]</span>
+                </span>
+            </a>
+        </li>
+        <li class="i i-search @(Model.CurrentUser.CanSearchRights()  ? "" : "disabled")" id="mSearch">
+            <a asp-page="Vyhledavani" title="@Localizer["BlockSearch"].Value.StripHTML()">
+                <span class="i-box">
+                    <span class="i-name inline-block">@Localizer["BlockSearch"]</span>
+                </span>
+            </a>
+        </li>
+        <li class="i i-vpn @(Model.CurrentUser.CanSetVpn()  ? "" : "disabled")" id="mVpn">
+            <a asp-page="Vpn" title="@Localizer["BlockVpn"].Value.StripHTML()">
+                <span class="i-box">
+                    <span class="i-name inline-block">@Localizer["BlockVpn"]</span>
+                </span>
+            </a>
+        </li>
+        @*
+        <li class="i i-patterns @(Model.CurrentUser.IsAuthorized()  ? "" : "disabled")" id="mCovid">
+            <a asp-page="Covid" title="@Localizer["BlockCovid"].Value.StripHTML()">
+                <span class="i-box">
+                    <span class="i-name inline-block">@Localizer["BlockCovid"]</span>
+                </span>
+            </a>
+        </li>
+        *@
+        <li class="i i-database  @(Model.CurrentUser.CanRequestDatabaseRights()  ? "" : "disabled")" id="mDatabaze">
+            <a asp-page="Databaze" title="@Localizer["BlockDatabase"].Value.StripHTML()">
+                <span class="i-box">
+                    <span class="i-name inline-block">@Localizer["BlockDatabase"]</span>
+                </span>
+            </a>
+        </li>
+    </ul>
+</div>
+
+<script type="text/javascript">
+    $(function () {
+        $('.disabled a').click(function () {
+            return false;
+        });
+    });
+</script>

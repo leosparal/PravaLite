@@ -1,0 +1,188 @@
+﻿@page "~/test-covid"
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
+@model PravaLite.Pages.CovidModel
+@{
+    ViewData["Title"] = "Test covid";
+    ViewData["HeadText"] = "Import testu, očkování, prodělané nemoci.";
+    var requestToken = Antiforgery.GetAndStoreTokens(HttpContext).RequestToken;
+}
+
+<script type="text/javascript">
+    $(function () {
+        $("#novytestDatum").mask("99.99.9999", { placeholder: "dd.mm.yyyy" })
+            .datepicker({
+                dateFormat: "dd.mm.yy",
+                minDate: -365,
+                maxDate: 0
+            })
+            .datepicker($.datepicker.regional["cs"]);
+
+        $("#novytestTyp").on('click', function () {
+            if (($(this).val() == 'CovidTest') || ($(this).val() == 'PCRCovidTest')) {
+                $("#novytestVysledek").prop("disabled", false);
+            } else {
+                $("#novytestVysledek").prop('selectedIndex', 0);
+                $("#novytestVysledek").change();
+                $("#novytestVysledek").prop("disabled", true);
+            }
+        });
+
+        $('#novytestVlozit').on('click', function () {
+            var novytestDatum = $('#novytestDatum').val();
+            var novytestTyp = $('#novytestTyp').val();
+            var novytestVysledek = $('#novytestVysledek').val();;
+
+            try {
+                var dtTed = new Date();
+                var dtM = dtTed.getMonth();
+                var dtD = dtTed.getDate();
+                var dtY = dtTed.getFullYear();
+                var dtDnes = new Date(dtY, dtM, dtD);
+                var dtPattern = /(\d{2})\.(\d{2})\.(\d{4})/;
+                var dtTest = new Date(novytestDatum.replace(dtPattern, '$3-$2-$1'));
+
+                if (novytestDatum.length > 0 && novytestTyp.length > 0 && novytestVysledek.length > 0) {
+                    $.ajax({
+                        url: 'data/test-covid/vysledek-testu',
+                        type: 'post',
+                        data: {
+                            typ: novytestTyp,
+                            vysledek: novytestVysledek,
+                            datum: novytestDatum
+                        },
+                        headers: {
+                            RequestVerificationToken: '@requestToken'
+                        },
+                        dataType: 'json',
+                        success: function (data) {
+                            if (data == '1') {
+                                alert("Výsledek uložen");
+                                $('#novytestDatum').val('');
+                                dataHistorieTestu.ajax.reload();
+                            } else {
+                                alert("Došlo k chybě");
+                            }
+                        }
+                    });
+                } else {
+                    throw 1;
+                }
+            }
+            catch (err) {
+                alert("Byly zadány chybné údaje!");
+            }
+        });
+
+
+        var dataHistorieTestu = $('#dataHistorieTestu').DataTable({
+            "info": false,
+            "searching": false,
+            "ordering": false,
+            "scrollY": "400px",
+            "scrollCollapse": true,
+            "paging": false,
+            "bLengthChange": false,
+            "language": {
+                "url": "js/datatables-language-cz.json"
+            },
+            "ajax": 'data/test-covid/historie-testu',
+            "columns": [
+                { "data": "OSCIS" },
+                { "data": "Jmeno" },
+                { "data": "PRIJMENI" },
+                { "data": "dtCovidTest", render: function (data, type, row, meta) { return data.split(' ')[0]; } },
+                { "data": "dtCovidTestPlatnostDo", render: function (data, type, row, meta) { return data.split(' ')[0]; } },
+                { "data": "TypTestu" },
+                { "data": "VysledekTestu" },
+                { "data": "Platnost" }
+            ]
+        });
+    });
+</script>
+
+<div class="main-box" id="testNovy">
+    <div class="main-title">
+        <h2>Test COVID</h2>
+    </div>
+
+    <div class="part">
+        <div class="part-header">
+            <p>V menu typ testu vyberte zda se jedná o COVID test, informaci o očkování nebo prodělanou nemoc. V položce datum zadejte u testu&nbsp;=&nbsp;datum testu, u očkování&nbsp;=&nbsp;datum očkování druhou dávkou, u prodělané nemoci&nbsp;=&nbsp;datum prvního pozitivního testu.</p>
+        </div>
+        <div class="part-content clearfix">
+            <div class="validity-box">
+                <div class="i i-novytestDatum inline-block">
+                    Datum testu&nbsp;<input type="text" id="novytestDatum" style="width:90px;" />
+                </div>
+                <div class="i i-novytestTyp inline-block" style="padding-left:50px;">
+                    Typ testu&nbsp;
+                    <select name="novytestTyp" id="novytestTyp" style="width: 190px;">
+                        @foreach (var typ in Model.TypyTestu)
+                        {
+                            <option value="@typ.Key">@typ.Value</option>
+                        }
+                    </select>
+                </div>
+                <div class="i i-novytestVysledek inline-block" style="padding-left:50px;">
+                    Výsledek testu&nbsp;
+                    <select name="novytestVysledek" id="novytestVysledek" style="width: 190px;">
+                        @foreach (var typ in Model.TypyVysledkuTestu)
+                        {
+                            <option value="@typ.Key">@typ.Value</option>
+                        }
+                    </select>
+                </div>
+                <div>
+                </div>
+            </div>
+        </div>
+        <div class="main-buttons">
+            <input type="button" class="btn-big" id="novytestVlozit" value="Uložit výsledek" />
+        </div>
+    </div>
+</div>
+
+<br />
+<br />
+
+<div class="main-box" id="historieTestu">
+    <div class="part">
+        <div class="part-header">
+            <h3>Historie testů</h3>
+        </div>
+        <div class="part-content clearfix">
+
+            <table class="table-3cols" id="dataHistorieTestu">
+                <thead>
+                    <tr>
+                        <th>
+                            Os.č.
+                        </th>
+                        <th>
+                            Jméno
+                        </th>
+                        <th>
+                            Příjmení
+                        </th>
+                        <th>
+                            Datum
+                        </th>
+                        <th>
+                            Platnost do
+                        </th>
+                        <th>
+                            Typ
+                        </th>
+                        <th>
+                            Výsledek
+                        </th>
+                        <th>
+                            Platnost
+                        </th>
+                    </tr>
+                </thead>
+            </table>
+
+        </div>
+    </div>
+</div>

@@ -1,0 +1,253 @@
+﻿@page "~/vpn"
+@using Microsoft.AspNetCore.Mvc.Localization
+@inject IViewLocalizer Localizer
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
+@model PravaLite.Pages.DelegaceModel
+@{
+    ViewData["Title"] = Localizer["Title"].Value;
+    ViewData["HeadText"] = Localizer["HeaderText"];
+    var requestToken = Antiforgery.GetAndStoreTokens(HttpContext).RequestToken;
+}
+
+<script type="text/javascript">
+    var vyberPodrizeneOsoby = [];
+    var vyberPravaOsoby = [];
+    var akce;
+    $(function () {
+        var dataExternisti = $('#dataExternisti').DataTable({
+            "processing": true,
+            "serverSide": true,
+            "searching": true,
+            "searchDelay": 400,
+            "scrollY": "250px",
+            "scrollCollapse": true,
+            "paging": true,
+            "pageLength": 10,
+            "lengthMenu": [[10, 25, 50, -1], [10, 25, 50, "Vše"]],
+            "language": {
+                "url": "js/datatables-language-cz.json"
+            },
+            "ajax": 'data/vpn/externisti?from=vpn',
+            "columns": [
+                { "data": "OSCIS" },
+                { "data": "Firma" },
+                { "data": "JMENO" },
+                { "data": "PRIJMENI" },
+                { "data": "STAVVPN" },
+                {
+                    "data": null,
+                    "sortable": false,
+                    "render": function (data, type, row) {
+                        if (data.ZapnutoDoData && data.ZapnutoDoCasu) {
+                            return data.ZapnutoDoData.split(' ')[0] + ' ' + data.ZapnutoDoCasu.split(' ')[1];
+                        } else {
+                            return '';
+                        }
+                    }
+                },
+                {
+                  "data": "PoznamkaDuvod",
+                  "sortable": false
+                }
+            ],
+            "order": [[3, 'asc']],
+            "rowCallback": function (row, data) {
+                if ($.inArray(data.DT_RowId, vyberPodrizeneOsoby) != -1) {
+                    $(row).addClass('selected');
+                }
+                $(row).attr('title', '<small><b>@Localizer["VpnTabTooltipCompany"]</b> ' + data.Firma + '<br /><b>@Localizer["VpnTabTooltipDepartment"]</b> ' + data.Oddeleni + '<br /><b>@Localizer["VpnTabTooltipFunction"]</b> ' + data.funkce + '</small>');
+                $(row).tooltip({
+                    "delay": 0,
+                    "track": true,
+                    "fade": 250,
+                    content: function () {
+                        return $(this).prop('title'); // Kvůli html v title
+                    }
+                });
+                $(row).css('cursor', 'pointer');
+            }
+        });
+
+
+        $('#dataExternisti tbody').on('click', 'tr', function () {
+            dataExternisti.$('tr.selected').removeClass('selected');
+            $(this).addClass('selected');
+        });
+
+        var dnes = new Date();
+        var dd = String(dnes.getDate()).padStart(2, '0');
+        var mm = String(dnes.getMonth() + 1).padStart(2, '0'); //January is 0!
+        var yyyy = dnes.getFullYear();
+
+        $("#vpnEnableDateTo").mask("99.99.9999", { placeholder: "dd.mm.yyyy" })
+                        .datepicker({
+                            dateFormat: "dd.mm.yy",
+                            minDate: 0
+                        })
+                        .datepicker($.datepicker.regional["cs"])
+                        .val(dd + '.' + mm + '.' + yyyy);
+
+        $("#vpnEnableTimeTo").mask("99:99", { placeholder: "hh:mm" })
+                        .val('23:59');
+
+        $('#zapnoutVpn').on('click', function () {
+            if (dataExternisti.rows('.selected').data().length > 0) {
+                var osoba = dataExternisti.row('.selected').data().DT_RowId;
+                var vpnEnableDateTo = $('#vpnEnableDateTo').val();
+                var vpnEnableTimeTo = $('#vpnEnableTimeTo').val();
+                var poznamka = $('#poznamka').val();
+                try { 
+                    var dtTed = new Date();
+                    var dtM = dtTed.getMonth();
+                    var dtD = dtTed.getDate();
+                    var dtY = dtTed.getFullYear();
+                    var dtDnes = new Date(dtY,dtM,dtD);
+                    var dtPattern = /(\d{2})\.(\d{2})\.(\d{4})/;
+                    var dtVpnEnableDateTo = new Date(vpnEnableDateTo.replace(dtPattern, '$3-$2-$1'));
+
+                    if (dtVpnEnableDateTo < dtDnes) {
+                        throw 1;
+                    }
+
+                    if (!(/^([0-1]?[0-9]|2[0-4]):([0-5][0-9])(:[0-5][0-9])?$/.test(vpnEnableTimeTo))) {
+                        throw 1;
+                    }
+
+                    if (osoba > 0) {
+                        $.ajax({
+                            url: 'data/vpn/zapnout-vpn-ext',
+                            type: 'post',
+                            data: {
+                                o: osoba, 
+                                dtdo: vpnEnableDateTo,
+                                tmdo: vpnEnableTimeTo, 
+                                poznamka: poznamka
+                            },
+                            headers: {
+                                RequestVerificationToken: '@requestToken'
+                            },
+                            dataType: 'json',
+                            success: function (data) {
+                                $('html, body').animate({
+                                    scrollTop: $("#dataExternisti").offset().top
+                                }, 2000);
+                                Swal.fire({
+                                    html: data.map(item => item.message).join('<br>'),
+                                    confirmButtonText: 'OK',
+                                    icon: data.some(item => !item.success) ? 'error' : null,
+                                    customClass: {
+                                        confirmButton: 'btn-big'
+                                    },
+                                });
+                                dataExternisti.ajax.reload();
+                            }
+                        });
+                    } else {
+                        throw 1;
+                    }
+                }
+                catch (err) {
+                    Swal.fire({
+                        html: '@Localizer["MessageBoxPersonDateError"]',
+                        confirmButtonText: 'OK',
+                        icon: "error",
+                        customClass: {
+                            confirmButton: 'btn-big'
+                        }
+                    });
+                }
+
+            } else {
+                Swal.fire({
+                    html: '@Localizer["MessageBoxPersonDateError"]',
+                    confirmButtonText: 'OK',
+                    icon: "error",
+                    customClass: {
+                        confirmButton: 'btn-big'
+                    }
+                });
+            }
+        });
+
+        $(".i").tooltip({
+            "delay": 0,
+            "track": true,
+            "fade": 250,
+            content: function () {
+                return $(this).prop('title'); // Hack kvůli html v title
+            }
+        });
+
+        $("[title]").tooltip().mouseleave(function () {
+            $(this).tooltip("close");
+        });
+    });
+
+</script>
+
+<div class="main-box">
+    <div class="main-title">
+        <h2>@Localizer["VpnHeader"]</h2>
+    </div>
+
+    <div class="part">
+        <div class="part-header">
+            <p>@Localizer["VpnInfo"]</p>
+        </div>
+        <div class="part-content clearfix">
+            <table class="table-3cols" id="dataExternisti">
+                <thead>
+                    <tr>
+                        <th>
+                            @Localizer["VpnTabNo"]
+                        </th>
+                        <th>
+                            @Localizer["VpnTabCompany"]
+                        </th>
+                        <th>
+                            @Localizer["VpnTabFirstName"]
+                        </th>
+                        <th>
+                            @Localizer["VpnTabLastName"]
+                        </th>
+                        <th>
+                            Stav
+                        </th>
+                        <th>
+                            Zapnuto do
+                        </th>
+                        <th>
+                            Poznamka
+                        </th>
+                    </tr>
+                </thead>
+            </table>
+        </div>
+    </div>
+
+    <hr class="hr">
+
+    <div class="part">
+        <div class="part-header">
+            <h3>@Localizer["VpnEnableHeader"]</h3>
+        </div>
+        <div class="part-content clearfix">
+            <div class="validity-box">
+                <div class="i i-vpnEnableDateTo inline-block">
+                    @Localizer["VpnEnableDateTo"]&nbsp;<input type="text" id="vpnEnableDateTo" style="width:90px;" />
+                </div>
+                <div class="i i-vpnEnableTimeTo inline-block">
+                    @Localizer["VpnEnableTimeTo"]&nbsp;<input type="text" id="vpnEnableTimeTo" style="width:50px;" />
+                </div>
+                <div class="i i-poznamka inline-block" style="margin-right: 20px; margin-bottom: 10px;">
+                    @Localizer["VpnEnableNote"]&nbsp;<input type="text" id="poznamka" style="width:200px;" />
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div class="main-buttons">
+    <input type="button" class="btn-big" id="zapnoutVpn" value="@Localizer["BtnVpnEnable"]" />
+</div>

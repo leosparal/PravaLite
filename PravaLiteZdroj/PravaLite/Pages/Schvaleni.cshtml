@@ -1,0 +1,650 @@
+﻿@page "~/schvaleni-prav"
+@using Microsoft.AspNetCore.Mvc.Localization
+@inject IViewLocalizer Localizer
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
+@model PravaLite.Pages.SchvaleniModel
+@{
+    ViewData["Title"] = Localizer["Title"].Value;
+    ViewData["HeadText"] = Localizer["HeaderText"];
+    var requestToken = Antiforgery.GetAndStoreTokens(HttpContext).RequestToken;
+}
+
+<style type="text/css" class="init">
+    tr.group,
+    tr.group:hover {
+        background-color: #e0e0e0 !important;
+        font-weight: bold;
+        /*cursor: pointer;*/
+    }
+</style>
+<script type="text/javascript">
+    var akce;
+    $(function () {
+        var dataSchvaleniPrav = $('#dataSchvaleniPrav').DataTable({
+            "info": false,
+            "searching": false,
+            "ordering": false,
+            "order": [[0, "asc"]],
+            "scrollY": "200px",
+            "scrollCollapse": true,
+            "paging": false,
+            "bLengthChange": false,
+            "language": {
+                "url": "js/datatables-language-cz.json"
+            },
+            "ajax": 'data/schvaleni-prav/schvaleni?from=schvaleni-prav',
+            "columns": [
+                { "data": "idPozadavekPrava", "visible": false, "searchable": false },
+                { "data": null, "render": function (data, type, row) { return data.Prijmeni + " " + data.Jmeno + " (" + data.OsobniCislo + ")"}},
+                { "data": "NazevAplikace" },
+                { "data": "NazevSkupinaPrav" },
+                {
+                    "className": "dt-body-center",
+                    "orderable": false,
+                    "data": null,
+                    "render": function (data, type, row) {
+                        if (type === 'display') {
+                            return '<input type="checkbox" class="chApprove" value="' + data.DT_RowId + '" data-id="' + data.DT_RowId + '" />';
+                        }
+                        return data;
+                    },
+                    "width": "0"
+                },
+                {
+                    "className": "dt-body-center",
+                    "orderable": false,
+                    "data": null,
+                    "render": function (data, type, row) {
+                        if (type === 'display') {
+                            return '<input type="checkbox" class="chReject" value="' + data.DT_RowId + '" data-id="' + data.DT_RowId + '" />';
+                        }
+                        return data;
+                    },
+                    "width": "0"
+                }
+            ],
+            "rowCallback": function (row, data) {
+                $(row).attr('title', '<small><b>@Localizer["ApproveTabId"]</b> ' + data.idPozadavekPrava + '<hr /><b>@Localizer["ApproveTabTooltipDescriptionApp"]</b> ' + data.PopisAplikace + '<hr /><b>@Localizer["ApproveTabTooltipDescriptionRights"]</b> ' + data.PopisSkupinaPrav + '<hr /><b>@Localizer["ApproveTabTooltipNotes"]</b><br/>' + data.PoznamkaPozadavek + '<br/>' + data.PoznamkaDetail + '<hr /><b>@Localizer["ApproveTabTooltipRole"]</b><br/>' + data.RoleSchvalovatele + '<hr /><b>@Localizer["ApproveTabSuperior"]</b><br/>' + data.Nadrizeny + '</small>');
+                $(row).tooltip({
+                    "delay": 0,
+                    "track": true,
+                    "fade": 250,
+                    content: function () {
+                        return $(this).prop('title'); // Hack kvůli html v title
+                    }
+                });
+            },
+            "drawCallback": function (row, data) {
+                $('#chApproveAll').iCheck('destroy').change(function () {
+                    if (this.checked) {
+                        $('#chRejectAll').prop('checked', false);
+                        $('.chApprove').prop('checked', true).closest('tr').removeClass('rejected').addClass('selected');
+                        $('.chReject').prop('checked', false);
+                    } else {
+                        $('.chApprove').prop('checked', false).closest('tr').removeClass('selected');
+                    }
+                });
+                $('#chRejectAll').iCheck('destroy').change(function () {
+                    if (this.checked) {
+                        $('#chApproveAll').prop('checked', false);
+                        $('.chReject').prop('checked', true).closest('tr').removeClass('selected').addClass('rejected');
+                        $('.chApprove').prop('checked', false);
+                    } else {
+                        $('.chReject').prop('checked', false).closest('tr').removeClass('rejected');
+                    }
+                });
+                $('.chApprove').change(function () {
+                    $('#chApproveAll, #chRejectAll').prop('checked', false);
+                    if (this.checked) {
+                        $('.chReject[data-id="'+$(this).data('id')+'"]').prop('checked', false);
+                        $(this).closest('tr').removeClass('rejected').addClass('selected');
+                    }else{
+                        $(this).closest('tr').removeClass('selected');
+                    }
+                });
+                $('.chReject').change(function () {
+                    $('#chApproveAll, #chRejectAll').prop('checked', false);
+                    if (this.checked) {
+                        $('.chApprove[data-id="'+$(this).data('id')+'"]').prop('checked', false);
+                        $(this).closest('tr').removeClass('selected').addClass('rejected');
+                    }else{
+                        $(this).closest('tr').removeClass('rejected');
+                    }
+                });
+                $('#chApproveAll, .chApprove').prop('checked', true);
+                $('.chApprove').prop('checked', true).closest('tr').addClass('selected');
+            }
+        });
+
+        $('#schvalitVybranaPrava').on('click', function () {
+            var vyberPravaSchvaleniZamitnuti = getDataSchvaleniZamitnuti();
+            
+            if (vyberPravaSchvaleniZamitnuti.length > 0) {
+                $.ajax({
+                    url: 'data/schvaleni-prav/rekapitulace-set',
+                    type: 'post',
+                    data: { "p": vyberPravaSchvaleniZamitnuti },
+                    headers: {
+                        RequestVerificationToken: '@requestToken'
+                    },
+                    dataType: 'json',
+                    success: function (data) {
+                        if (!data.results.some(item => !item.success)) {
+                            akce = data.akce;
+                            getRekapitulace(data.akce, false, $('#dataRekapitulaceZadostiSchvaleni'));
+                            getRekapitulace(data.akce, true, $('#dataRekapitulaceZadostiZamitnuti'));
+     
+                            $('#blokRekapitulace').show();
+                            $('#blokRekapitulaceBtn').show();
+                            $('html, body').animate({
+                                scrollTop: $("#blokRekapitulace").offset().top
+                            }, 2000);
+                        } else {
+                            Swal.fire({
+                                html: '@Localizer["MessageBoxError"]<br>' + data.results.map(item => item.message).join('<br>'),
+                                confirmButtonText: 'OK',
+                                icon: 'error',
+                                customClass: {
+                                    confirmButton: 'btn-big'
+                                },
+                            });
+                        }
+                    }
+                });
+            } else {
+                Swal.fire({
+                    html: '@Localizer["MessageBoxApproveError"]',
+                    confirmButtonText: 'OK',
+                    icon: "error",
+                    customClass: {
+                        confirmButton: 'btn-big'
+                    }
+                });
+            }
+        });
+
+        function getDataSchvaleniZamitnuti() {
+            var vyberPrava = $('#dataSchvaleniPrav tr:has(td)').map(function () {
+                var d = dataSchvaleniPrav.row(this).data();
+                if ($('.chApprove[data-id="'+d.DT_RowId+'"]').is(':checked')) {
+                      return d.idPozadavekPrava + ':' + d.idOsoba + ':' + d.DT_RowId + ':' + d.idAplikace + ':' + d.idSkupinaPrav + ':0';
+                }
+                if ($('.chReject[data-id="'+d.DT_RowId+'"]').is(':checked')) {
+                      return d.idPozadavekPrava + ':' + d.idOsoba + ':' + d.DT_RowId + ':' + d.idAplikace + ':' + d.idSkupinaPrav + ':1';
+                }
+            }).get();
+
+            if (vyberPrava.length > 0) {
+                return vyberPrava.join(';');
+            } else {
+                return "";
+            }
+        }
+
+        function getRekapitulace(akce, zruseni, jq) {
+            var dataRekapitulaceZadosti = $(jq).DataTable({
+                "bDestroy": true,
+                "processing": true,
+                "searching": false,
+                "searchDelay": 400,
+                "paging": false,
+                "pageLength": 10,
+                "bLengthChange": false,
+                "order": [[1, 'desc'], [4, 'asc'], [5, 'asc']],
+                "language": {
+                    "url": "js/datatables-language-cz.json"
+                },
+                "ajax": {
+                    "url": "data/schvaleni-prav/rekapitulace-get",
+                    "type": "POST",
+                    "data": {
+                        "p": akce
+                    },
+                    "dataSrc": function (json) {
+                        return json.data.filter(function (row) {
+                            if (zruseni) {
+                                return row.prZrusPrava === '1';
+                            } else {
+                                return row.prZrusPrava !== '1';
+                            }
+                        });
+                    }
+                },
+                "columns": [
+                    {
+                        "className": "dt-body-center",
+                        "orderable": false,
+                        "data": null,
+                        "render": function (data, type, row) {
+                            var img = '';
+                            if (data.prZrusPrava === '1') {
+                                img += '<img class="messageIcon" style="width:16px;height:16px;" src="img/cancel.png" />';
+                            } else {
+                                img += '<img class="messageIcon" style="width:16px;height:16px;" src="img/accept.png" />';
+                            }
+                            img += '<img class="commentIcon" style="width:16px;height:16px;" src="img/empty.png" />';
+                            return img;
+                        },
+                        "width": "15px"
+                    },
+                    { "data": "Priority", "visible": false },
+                    { "data": "OSCIS", "width": "0" },
+                    { "data": "JMENO" },
+                    { "data": "PRIJMENI" },
+                    {
+                        "data": null,
+                        "render": function (data, type, row) {
+                            var img = '';
+                            if (data.FirmaAplikace == 'AB') {
+                                img += '<img class="logoIcon" style="width:37px;height:16px;margin-right:5px;" src="layout/ab/css/logo_mini.png" />';
+                            } else if (data.FirmaAplikace == 'HC') {
+                                img += '<img class="logoIcon" style="width:28px;height:16px;margin-right:14px;" src="layout/hc/css/logo_mini.png" />';
+                            }
+                            return img + data.NazevAplikace;
+                        }
+                    },
+                    { "data": "NazevSkupinaPrav" }
+                ],
+                "rowCallback": function (row, data) {
+                    if (data.Hlaseni.length > 0) {
+                        $(row).attr('title', '<small>' + data.Hlaseni + '</small>');
+                        $(row).tooltip({
+                            "delay": 0,
+                            "track": true,
+                            "fade": 250,
+                            content: function () {
+                                return $(this).prop('title'); // Kvůli html v title
+                            }
+                        });
+                    }
+                    $(row).css('cursor', 'pointer');
+                },
+                "drawCallback": function (row, data) {
+                    var api = this.api();
+                    if (api.rows().data().length > 0) {
+                        $(api.table().container()).closest('.rekapitulacedet').show();
+                    }else{
+                        $(api.table().container()).closest('.rekapitulacedet').hide();
+                    }
+                }
+            });
+
+            $(jq).find('tbody').on('click', 'tr', function () {
+                if ($("img.messageIcon", this).attr("src").indexOf("information.png") == -1) {
+                    dataRekapitulaceZadosti.$('tr.selected').removeClass('selected');
+                    $(this).addClass('selected');
+                    var komentar = '';
+                    try { komentar = $(this).find('.commentIcon').attr('title'); } catch (err) { }
+                    $('#dKomentarPozadavek').val(this.id);
+                    $('#dKomentarText').val(komentar);
+                    $("#dialogKomentar").dialog("open");
+                }
+            });
+        }
+
+        $('#zalozitPozadavky').on('click', function () {
+            if (akce > 0) {
+                let acceptSummaryText = $('#acceptSummary').val();
+                let rejectSummaryText = $('#rejectSummary').val();
+                let acceptPromise = $.Deferred().resolve();
+                let rejectPromise = $.Deferred().resolve();
+
+                if (acceptSummaryText.length > 0) {
+                    if (acceptSummaryText.length < 3) {
+                        Swal.fire({
+                            html: '@Localizer["MessageBoxCommentError"]',
+                            confirmButtonText: 'OK',
+                            icon: "error",
+                            customClass: {
+                                confirmButton: 'btn-big'
+                            }
+                        });
+                        return;
+                    }
+                    acceptPromise = SaveAllComments('#dataRekapitulaceZadostiSchvaleni tr:visible img[src*="empty"]', acceptSummaryText);
+                }
+
+                // Poukládat hromadný komentář k zamítnutí
+                if (rejectSummaryText.length > 0) {
+                    if (rejectSummaryText.length < 3) {
+                        Swal.fire({
+                            html: '@Localizer["MessageBoxCommentError"]',
+                            confirmButtonText: 'OK',
+                            icon: "error",
+                            customClass: {
+                                confirmButton: 'btn-big'
+                            }
+                        });
+                        return;
+                    }
+                    rejectPromise = SaveAllComments('#dataRekapitulaceZadostiZamitnuti tr:visible img[src*="empty"]', rejectSummaryText);
+                }
+
+                $.when(acceptPromise, rejectPromise).done(function () {
+                    if ($('#dataRekapitulaceZadostiZamitnuti tr:visible img[src*="empty"]').length == 0) {
+                        $('#dataRekapitulaceZadostiZamitnuti tr:visible img[src*="empty"]').closest('tr').removeClass('commentrequired');
+                        $.ajax({
+                            url: 'data/common/potvrzeni-zadosti',
+                            type: 'post',
+                            data: {
+                                akce: akce,
+                                text: $('#summary').val()
+                            },
+                            headers: {
+                                RequestVerificationToken: '@requestToken'
+                            },
+                            dataType: 'json',
+                            success: function (data) {
+                                if (!data.some(item => !item.success)) {
+                                    window.location.href = "ok";
+                                } else {
+                                    Swal.fire({
+                                        html: '@Localizer["MessageBoxError"]<br>' + data.map(item => item.message).join('<br>'),
+                                        confirmButtonText: 'OK',
+                                        icon: 'error',
+                                        customClass: {
+                                            confirmButton: 'btn-big'
+                                        },
+                                    });
+                                }
+                            }
+                        });
+                    } else {
+                        $('#dataRekapitulaceZadostiZamitnuti tr:visible img[src*="empty"]').closest('tr').addClass('commentrequired');
+                        Swal.fire({
+                            html: '@Localizer["MessageBoxRecapCommentError"]',
+                            confirmButtonText: 'OK',
+                            icon: "error",
+                            customClass: {
+                                confirmButton: 'btn-big'
+                            }
+                        });
+                    }
+                });
+            } else {
+                Swal.fire({
+                    html: '@Localizer["MessageBoxRecapError"]',
+                    confirmButtonText: 'OK',
+                    icon: "error",
+                    customClass: {
+                        confirmButton: 'btn-big'
+                    }
+                });
+            }
+        });
+
+        $('#dialogKomentar').dialog({
+            autoOpen: false,
+            width: 550,
+            buttons: [
+                {
+                    text: "Uložit",
+                    click: function () {
+                        if ($('#dKomentarText').val().length > 3) {
+                            $(this).dialog("close");
+                            $.ajax({
+                                url: 'data/common/upresneni-pozadavku',
+                                type: 'post',
+                                data: {
+                                    detail: $('#dKomentarPozadavek').val(),
+                                    text: $('#dKomentarText').val()
+                                },
+                                headers: {
+                                    RequestVerificationToken: '@requestToken'
+                                },
+                                dataType: 'json',
+                                success: function (data) {
+                                    if (!data.some(item => !item.success)) {
+                                        var imgComment = $('#dataRekapitulaceZadostiSchvaleni tr.selected img.commentIcon, #dataRekapitulaceZadostiZamitnuti tr.selected img.commentIcon');
+                                        imgComment.fadeOut('fast', function () {
+                                            imgComment.attr('src', imgComment.attr("src").replace("empty.png", "comment.png"));
+                                            imgComment.attr('title', $('#dKomentarText').val());
+                                            imgComment.fadeIn('fast');
+                                        });
+                                        $('#dataRekapitulaceZadostiSchvaleni tr.selected, #dataRekapitulaceZadostiZamitnuti tr.selected').removeClass('selected').removeClass('commentrequired');
+                                    } else {
+                                        Swal.fire({
+                                            html: '@Localizer["MessageBoxError"]<br>' + data.map(item => item.message).join('<br>'),
+                                            confirmButtonText: 'OK',
+                                            icon: 'error',
+                                            customClass: {
+                                                confirmButton: 'btn-big'
+                                            },
+                                        });
+                                    }
+                                }
+                            });
+                        } else {
+                            Swal.fire({
+                                html: '@Localizer["MessageBoxCommentError"]',
+                                confirmButtonText: 'OK',
+                                icon: "error",
+                                customClass: {
+                                    confirmButton: 'btn-big'
+                                }
+                            });
+                        }
+                    }
+                },
+                {
+                    text: "Zrušit",
+                    click: function () {
+                        $(this).dialog("close");
+                        $('#dataRekapitulaceZadostiSchvaleni tr.selected, #dataRekapitulaceZadostiZamitnuti tr.selected').removeClass('selected');
+                    }
+                }
+            ]
+        });
+
+        $("[title]").tooltip().mouseleave(function () {
+            $(this).tooltip("close");
+        });
+
+        $('#chAcceptSummary').iCheck('destroy').change(function () {
+            if (this.checked) {
+                $('.acceptSummaryBlock').show();
+            }else{
+                $('.acceptSummaryBlock').hide();
+            }
+        });
+
+        $('#chRejectSummary').iCheck('destroy').change(function () {
+            if (this.checked) {
+                $('.rejectSummaryBlock').show();
+            }else{
+                $('.rejectSummaryBlock').hide();
+            }
+        });
+    });
+
+    function SaveAllComments(selector, summaryText) {
+        let promises = [];
+
+        $(selector).each(function () {
+            let id = $(this).closest('tr').attr('id');
+            promises.push(SaveComment(id, summaryText));
+        });
+
+        return $.when.apply($, promises);
+    }
+
+    function SaveComment(id, summary){
+        return $.ajax({
+            url: 'data/common/upresneni-pozadavku',
+            type: 'post',
+            data: {
+                detail: id,
+                text: summary
+            },
+            headers: {
+                RequestVerificationToken: '@requestToken'
+            },
+            dataType: 'json',
+            success: function (data) {
+                if (!data.some(item => !item.success)) {
+                    $('#dataRekapitulaceZadostiSchvaleni tr.selected, #dataRekapitulaceZadostiZamitnuti tr.selected').removeClass('selected');
+                    $('#dataRekapitulaceZadostiSchvaleni tr[id="'+id+'"]:visible img.commentIcon, #dataRekapitulaceZadostiZamitnuti tr[id="'+id+'"]:visible img.commentIcon').map(function () {
+                        $(this).attr('src', $(this).attr('src').replace('empty.png', 'comment.png'));
+                        $(this).attr('title', summary);
+                        $(this).closest('tr').removeClass('commentrequired');
+                    });
+                }
+            }
+        });  
+    }
+</script>
+
+<div class="main-box">
+    <div class="main-title">
+        <h2>@Localizer["ApproveHeader"]</h2>
+    </div>
+
+    <div class="part">
+        <div class="part-header">
+            <p>@Localizer["ApproveInfo"]</p>
+        </div>
+        <div class="part-content clearfix">
+
+            <table class="table-3cols" id="dataSchvaleniPrav">
+                <thead>
+                    <tr>
+                        <th></th>
+                        <th>
+                            @Localizer["ApproveTabUser"]
+                        </th>
+                        <th>
+                            @Localizer["ApproveTabApplication"]
+                        </th>
+                        <th>
+                            @Localizer["ApproveTabRight"]
+                        </th>
+                        <th>
+                            @Localizer["ApproveTabYes"]
+                        </th>
+                        <th>
+                            @Localizer["ApproveTabNo"]
+                        </th>
+                    </tr>
+                    <tr>
+                        <th></th>
+                        <th></th>
+                        <th></th>
+                        <th></th>
+                        <th>
+                            <input type="checkbox" id="chApproveAll" />
+                        </th>
+                        <th>
+                            <input type="checkbox" id="chRejectAll" />
+                        </th>
+                    </tr>
+                </thead>
+            </table>
+
+        </div>
+    </div>
+
+</div>
+
+<div class="main-buttons">
+    <input type="button" class="btn-big" id="schvalitVybranaPrava" value="@Localizer["BtnApproveSelected"]" />
+</div>
+
+<br />
+<div class="main-box" id="blokRekapitulace" style="display:none;">
+    <div class="main-title">
+        <h2>@Localizer["RecapHeader"]</h2>
+    </div>
+
+    <div class="part rekapitulacedet">
+        <div class="part-header">
+            <p><img class="messageIcon" style="width:16px;height:16px;" src="img/accept.png" />&nbsp;@Localizer["RecapInfoApprove"]</p>
+        </div>
+        <div class="part-content clearfix">
+            <table id="dataRekapitulaceZadostiSchvaleni">
+                <thead>
+                    <tr>
+                        <th>
+
+                        </th>
+                        <th>
+
+                        </th>
+                        <th>
+                            @Localizer["RecapTabNo"]
+                        </th>
+                        <th>
+                            @Localizer["RecapTabFirstName"]
+                        </th>
+                        <th>
+                            @Localizer["RecapTabLastName"]
+                        </th>
+                        <th>
+                            @Localizer["RecapTabApplication"]
+                        </th>
+                        <th>
+                            @Localizer["RecapTabRightsGroup"]
+                        </th>
+                    </tr>
+                </thead>
+            </table>
+        </div>
+        <div class="part-content clearfix">
+            <p><input type="checkbox" id="chAcceptSummary" /> @Localizer["RecapCommentApproveCheckboxText"]</p>
+            <p>@Localizer["RecapCommentInfoApprove"]</p>
+            <div class="fulltext acceptSummaryBlock" style="display:none;">
+                <textarea id="acceptSummary" placeholder="@Localizer["RecapCommentPlaceholder"]"></textarea>
+            </div>
+        </div>
+    </div>
+
+    <div class="part rekapitulacedet">
+        <div class="part-header">
+            <p><img class="messageIcon" style="width:16px;height:16px;" src="img/cancel.png" />&nbsp;@Localizer["RecapInfoReject"]</p>
+        </div>
+        <div class="part-content clearfix">
+            <table id="dataRekapitulaceZadostiZamitnuti">
+                <thead>
+                    <tr>
+                        <th>
+
+                        </th>
+                        <th>
+
+                        </th>
+                        <th>
+                            @Localizer["RecapTabNo"]
+                        </th>
+                        <th>
+                            @Localizer["RecapTabFirstName"]
+                        </th>
+                        <th>
+                            @Localizer["RecapTabLastName"]
+                        </th>
+                        <th>
+                            @Localizer["RecapTabApplication"]
+                        </th>
+                        <th>
+                            @Localizer["RecapTabRightsGroup"]
+                        </th>
+                    </tr>
+                </thead>
+            </table>
+        </div>
+
+        <div class="part-content clearfix">
+            <p><input type="checkbox" id="chRejectSummary" /> @Localizer["RecapCommentRejectCheckboxText"]</p>
+            <p>@Localizer["RecapCommentInfoReject"]</p>
+            <div class="fulltext rejectSummaryBlock" style="display:none;">
+                <textarea id="rejectSummary" placeholder="@Localizer["RecapCommentPlaceholder"]"></textarea>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="main-buttons" id="blokRekapitulaceBtn" style="display:none;">
+    <input type="button" class="btn-big" id="zalozitPozadavky" value="@Localizer["BtnRecapAccept"]">
+</div>
+
+<div id="dialogKomentar" title="@Localizer["DialogCommentTitle"]">
+    <p>@Localizer["DialogCommentText"]<br /><textarea rows="4" cols="50" id="dKomentarText" placeholder="@Localizer["DialogCommentPlaceholder"]"></textarea><input type="hidden" id="dKomentarPozadavek" /></p>
+</div>

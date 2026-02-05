@@ -1,0 +1,22 @@
+{
+  "AppTitle": {
+    "Values": {
+      "cs-CZ": "Aplikace práva"
+    }
+  },
+  "Copyright": {
+    "Values": {
+      "cs-CZ": "Home Credit a. s."
+    }
+  },
+  "LoggedUser": {
+    "Values": {
+      "cs-CZ": "Přihlášen"
+    }
+  },
+  "HelpHyperlinkName": {
+    "Values": {
+      "cs-CZ": "Nápověda"
+    }
+  }
+}

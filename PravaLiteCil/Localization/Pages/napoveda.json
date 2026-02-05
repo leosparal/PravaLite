@@ -1,0 +1,17 @@
+{
+  "Title": {
+    "Values": {
+      "cs-CZ": "Nápověda"
+    }
+  },
+  "HeaderText": {
+    "Values": {
+      "cs-CZ": "Pokud si s něčím nevíte rady, podívejte se na videonávod."
+    }
+  },
+  "Text": {
+    "Values": {
+      "cs-CZ": "Zde jsou videonávody k jednotlivým činnostem:"
+    }
+  }
+}

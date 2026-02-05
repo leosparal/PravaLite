@@ -1,0 +1,22 @@
+{
+  "Title": {
+    "Values": {
+      "cs-CZ": "Databáze"
+    }
+  },
+  "Header": {
+    "Values": {
+      "cs-CZ": "Děkujeme"
+    }
+  },
+  "Content": {
+    "Values": {
+      "cs-CZ": "Váš požadavek byl zadán. Průběh jeho řešení můžete sledovat ve <a href=\"~/vyhledavani\">vyhledávání</a>. Pro návrat na hlavní stranu klikněte na logo společnosti nebo na tlačítko Pokračovat."
+    }
+  },
+  "BtnContinue": {
+    "Values": {
+      "cs-CZ": "Pokračovat"
+    }
+  }
+}

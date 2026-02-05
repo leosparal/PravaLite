@@ -1,0 +1,162 @@
+{
+  "Title": {
+    "Values": {
+      "cs-CZ": "Delegace"
+    }
+  },
+  "HeaderText": {
+    "Values": {
+      "cs-CZ": "Zde můžete v rámci svojí nepřítomnosti předat své pravomoci, garance a rozpracované požadavky na jinou osobu."
+    }
+  },
+  "DelegationHeader": {
+    "Values": {
+      "cs-CZ": "Delegace práv"
+    }
+  },
+  "DelegationInfo": {
+    "Values": {
+      "cs-CZ": "Vyberte osobu na kterou chcete předat své pravomoce."
+    }
+  },
+  "DelegationTabNo": {
+    "Values": {
+      "cs-CZ": "Os.č."
+    }
+  },
+  "DelegationTabCompany": {
+    "Values": {
+      "cs-CZ": "Firma"
+    }
+  },
+  "DelegationTabFirstName": {
+    "Values": {
+      "cs-CZ": "Jméno"
+    }
+  },
+  "DelegationTabLastName": {
+    "Values": {
+      "cs-CZ": "Příjmení"
+    }
+  },
+  "DelegationTabTooltipCompany": {
+    "Values": {
+      "cs-CZ": "Firma:"
+    }
+  },
+  "DelegationTabTooltipDepartment": {
+    "Values": {
+      "cs-CZ": "Oddělení:"
+    }
+  },
+  "DelegationTabTooltipFunction": {
+    "Values": {
+      "cs-CZ": "Funkce:"
+    }
+  },
+  "MessageBoxError": {
+    "Values": {
+      "cs-CZ": "Došlo k chybě"
+    }
+  },
+  "MessageBoxPersonDateError": {
+    "Values": {
+      "cs-CZ": "Nebyla vybrána osoba nebo bylo zadáno chybné datum!"
+    }
+  },
+  "ValidityHeader": {
+    "Values": {
+      "cs-CZ": "Platnost"
+    }
+  },
+  "DelegationDateFrom": {
+    "Values": {
+      "cs-CZ": "Delegace od"
+    }
+  },
+  "DelegationDateTo": {
+    "Values": {
+      "cs-CZ": "Delegace do"
+    }
+  },
+  "PassGuarantee": {
+    "Values": {
+      "cs-CZ": "Předat garance"
+    }
+  },
+  "PassGuaranteeTooltip": {
+    "Values": {
+      "cs-CZ": "Vybraná osoba se stane garantem aplikací a práv místo mě."
+    }
+  },
+  "PassRequests": {
+    "Values": {
+      "cs-CZ": "Předat rozpracované požadavky"
+    }
+  },
+  "PassRequestsTooltip": {
+    "Values": {
+      "cs-CZ": "Požadavky, které mám schvalovat budou předány na vybranou osobu."
+    }
+  },
+  "PassRequestsProcessInfo": {
+    "Values": {
+      "cs-CZ": "Chci být informován o průběhu schvalovacího procesu"
+    }
+  },
+  "PassRequestsProcessInfoTooltip": {
+    "Values": {
+      "cs-CZ": "Budu informován o všem co vybraná osoba schválí."
+    }
+  },
+  "BtnDelegation": {
+    "Values": {
+      "cs-CZ": "Delegovat práva"
+    }
+  },
+  "PersonHeader": {
+    "Values": {
+      "cs-CZ": "Osoba"
+    }
+  },
+  "PersonTabNo": {
+    "Values": {
+      "cs-CZ": "Os.č."
+    }
+  },
+  "PersonTabName": {
+    "Values": {
+      "cs-CZ": "Jméno"
+    }
+  },
+  "PersonTabDateFrom": {
+    "Values": {
+      "cs-CZ": "Zástup od"
+    }
+  },
+  "PersonTabDateTo": {
+    "Values": {
+      "cs-CZ": "Zástup do"
+    }
+  },
+  "PersonTabGuarantees": {
+    "Values": {
+      "cs-CZ": "Garance"
+    }
+  },
+  "PersonTabRequests": {
+    "Values": {
+      "cs-CZ": "Požadavky"
+    }
+  },
+  "PersonTabApproval": {
+    "Values": {
+      "cs-CZ": "Schvalování"
+    }
+  },
+  "BtnRemoveDelegation": {
+    "Values": {
+      "cs-CZ": "Zrušit delegaci"
+    }
+  }
+}

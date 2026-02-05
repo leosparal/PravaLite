@@ -1,0 +1,73 @@
+.icheckbox_hc,
+.iradio_hc {
+    display: inline-block;
+    *display: inline;
+    vertical-align: middle;
+    margin: 0 5px 0 0;
+    padding: 0;
+    width: 21px;
+    height: 21px;
+    background: url(hc.png) no-repeat;
+    border: none;
+    cursor: pointer;
+}
+.iradio_hc {
+    width: 22px;
+    height: 22px;
+}
+
+.icheckbox_hc {
+    background-position: 0 0;
+}
+    .icheckbox_hc.checked {
+        background-position: -25px 0;
+    }
+    .icheckbox_hc.hover,
+    .icheckbox_hc.focus {
+        background-position: -50px 0;
+    }
+    .icheckbox_hc.checked.hover,
+    .icheckbox_hc.checked.focus {
+        background-position: -75px 0;
+    }
+    .icheckbox_hc.disabled {
+        background-position: 0 0;
+        opacity: .6;
+        cursor: default;
+    }
+    .icheckbox_hc.checked.disabled {
+        background-position: -25px 0;
+    }
+
+.iradio_hc {
+    background-position: -100px 0;
+}
+    .iradio_hc.checked {
+        background-position: -125px 0;
+    }
+    .iradio_hc.hover,
+    .iradio_hc.focus {
+        background-position: -150px 0;
+    }
+    .iradio_hc.checked.hover,
+    .iradio_hc.checked.focus {
+        background-position: -175px 0;
+    }
+    .iradio_hc.disabled {
+        background-position: -100px 0;
+        opacity: .6;
+        cursor: default;
+    }
+    .iradio_hc.checked.disabled {
+        background-position: -125px 0;
+    }
+
+/* HiDPI support */
+/*@media (-o-min-device-pixel-ratio: 5/4), (-webkit-min-device-pixel-ratio: 1.25), (min-resolution: 120dpi) {
+    .icheckbox_hc,
+    .iradio_hc {
+        background-image: url(green@2x.png);
+        -webkit-background-size: 200px 20px;
+        background-size: 200px 20px;
+    }
+}*/

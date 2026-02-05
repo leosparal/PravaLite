@@ -1,0 +1,48 @@
+/* regular */
+@font-face {
+   font-family:'Helvetica';
+   src: url('regular.eot');
+   src: url('regular.eot?#iefix') format('embedded-opentype'),
+      url('regular.woff') format('woff'),
+      url('regular.ttf') format('truetype'),
+      url('regular.svg#Helvetica') format('svg');
+   font-weight: 400;
+   font-style: normal;
+   font-stretch: normal;
+}
+/* italic */
+@font-face {
+   font-family:'Helvetica';
+   src: url('italic.eot');
+   src: url('italic.eot?#iefix') format('embedded-opentype'),
+      url('italic.woff') format('woff'),
+      url('italic.ttf') format('truetype'),
+      url('italic.svg#Helvetica-Oblique') format('svg');
+   font-weight: 400;
+   font-style: italic;
+   font-stretch: normal;
+}
+/* bold */
+@font-face {
+   font-family:'Helvetica';
+   src: url('bold.eot');
+   src: url('bold.eot?#iefix') format('embedded-opentype'),
+      url('bold.woff') format('woff'),
+      url('bold.ttf') format('truetype'),
+      url('bold.svg#Helvetica-Bold') format('svg');
+   font-weight: 700;
+   font-style: normal;
+   font-stretch: normal;
+}
+/* italic bold */
+@font-face {
+   font-family:'Helvetica';
+   src: url('italic-bold.eot');
+   src: url('italic-bold.eot?#iefix') format('embedded-opentype'),
+      url('italic-bold.woff') format('woff'),
+      url('italic-bold.ttf') format('truetype'),
+      url('italic-bold.svg#Helvetica-BoldOblique') format('svg');
+   font-weight: 700;
+   font-style: italic;
+   font-stretch: normal;
+}

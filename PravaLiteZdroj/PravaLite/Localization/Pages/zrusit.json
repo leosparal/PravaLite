@@ -1,0 +1,252 @@
+{
+  "Title": {
+    "Values": {
+      "cs-CZ": "Zrušení práv"
+    }
+  },
+  "HeaderText": {
+    "Values": {
+      "cs-CZ": "Zde můžete odebrat nepotřebná práva svým kolegům nebo potvrdit odebrání všech práv z důvodu ukončení pracovního poměru."
+    }
+  },
+  "TerminationHeader": {
+    "Values": {
+      "cs-CZ": "Ukončení pracovního poměru"
+    }
+  },
+  "TerminationText": {
+    "Values": {
+      "cs-CZ": "Zrušení práv po ukončení pracovního poměru potvrďte kliknutím na řádek níže."
+    }
+  },
+  "TerminationTabNo": {
+    "Values": {
+      "cs-CZ": "Os.č."
+    }
+  },
+  "TerminationTabCompany": {
+    "Values": {
+      "cs-CZ": "Firma"
+    }
+  },
+  "TerminationTabFirstName": {
+    "Values": {
+      "cs-CZ": "Jméno"
+    }
+  },
+  "TerminationTabLastName": {
+    "Values": {
+      "cs-CZ": "Příjmení"
+    }
+  },
+  "TerminationTabDate": {
+    "Values": {
+      "cs-CZ": "Konec prac. poměru"
+    }
+  },
+  "RemoveHeader": {
+    "Values": {
+      "cs-CZ": "Zrušit práva"
+    }
+  },
+  "RemoveInfo": {
+    "Values": {
+      "cs-CZ": "Vyberte osobu, které chcete odebrat jedno nebo více práv:"
+    }
+  },
+  "RemoveTabNo": {
+    "Values": {
+      "cs-CZ": "Os.č."
+    }
+  },
+  "RemoveTabCompany": {
+    "Values": {
+      "cs-CZ": "Firma"
+    }
+  },
+  "RemoveTabFirstName": {
+    "Values": {
+      "cs-CZ": "Jméno"
+    }
+  },
+  "RemoveTabLastName": {
+    "Values": {
+      "cs-CZ": "Příjmení"
+    }
+  },
+  "RemoveSelectionHeader": {
+    "Values": {
+      "cs-CZ": "Vyberte práva, která chcete zrušit:"
+    }
+  },
+  "RemoveSelectionTabCompany": {
+    "Values": {
+      "cs-CZ": "Firma"
+    }
+  },
+  "RemoveSelectionTabApplication": {
+    "Values": {
+      "cs-CZ": "Aplikace"
+    }
+  },
+  "RemoveSelectionTabRight": {
+    "Values": {
+      "cs-CZ": "Právo"
+    }
+  },
+  "BtnRemoveRights": {
+    "Values": {
+      "cs-CZ": "Zrušit vybraná práva"
+    }
+  },
+  "RemoveConfirm": {
+    "Values": {
+      "cs-CZ": "Potvrdit zrušení"
+    }
+  },
+  "RemoveTabTooltipCompany": {
+    "Values": {
+      "cs-CZ": "Firma:"
+    }
+  },
+  "RemoveTabTooltipDepartment": {
+    "Values": {
+      "cs-CZ": "Oddělení:"
+    }
+  },
+  "RemoveTabTooltipFunction": {
+    "Values": {
+      "cs-CZ": "Funkce:"
+    }
+  },
+  "RemoveTabTooltipManager": {
+    "Values": {
+      "cs-CZ": "Nadřízený:"
+    }
+  },
+  "RemoveTabTooltipAppDescription": {
+    "Values": {
+      "cs-CZ": "Popis aplikace:"
+    }
+  },
+  "RecapHeader": {
+    "Values": {
+      "cs-CZ": "Rekapitulace"
+    }
+  },
+  "RecapInfo": {
+    "Values": {
+      "cs-CZ": "Skupiny práv, které budou zrušeny. Důvod zrušení můžete vepsat ke každému záznamu po kliknutí na požadovaný řádek."
+    }
+  },
+  "RecapTabNo": {
+    "Values": {
+      "cs-CZ": "Os.č."
+    }
+  },
+  "RecapTabFirstName": {
+    "Values": {
+      "cs-CZ": "Jméno"
+    }
+  },
+  "RecapTabLastName": {
+    "Values": {
+      "cs-CZ": "Příjmení"
+    }
+  },
+  "RecapTabApplication": {
+    "Values": {
+      "cs-CZ": "Název aplikace"
+    }
+  },
+  "RecapTabRightsGroup": {
+    "Values": {
+      "cs-CZ": "Název skupiny práv"
+    }
+  },
+  "RecapComment": {
+    "Values": {
+      "cs-CZ": "Zde můžete vložit souhrnný komentář k Vašemu požadavu."
+    }
+  },
+  "RecapCommentPlaceholder": {
+    "Values": {
+      "cs-CZ": "Komentář k požadavku ..."
+    }
+  },
+  "RecapBtnConfirmation": {
+    "Values": {
+      "cs-CZ": "Potvrdit zrušení"
+    }
+  },
+  "DialogBulkCancellationConfirmationHeader": {
+    "Values": {
+      "cs-CZ": "Hromadné zrušení práv"
+    }
+  },
+  "DialogBulkCancellationConfirmationText": {
+    "Values": {
+      "cs-CZ": "Opravdu si přejete zrušit všechna práva pro vybranou osobu?"
+    }
+  },
+  "DialogComment": {
+    "Values": {
+      "cs-CZ": "Komentář"
+    }
+  },
+  "DialogCommentText": {
+    "Values": {
+      "cs-CZ": "Uveďte komentář:"
+    }
+  },
+  "DialogCommentPlaceholder": {
+    "Values": {
+      "cs-CZ": "Komentář k požadavku ..."
+    }
+  },
+  "MessageBoxNoSelectedRightToRemove": {
+    "Values": {
+      "cs-CZ": "Nebyla vybrána osoba nebo právo ke zrušení!"
+    }
+  },
+  "BtnCancel": {
+    "Values": {
+      "cs-CZ": "Zrušit"
+    }
+  },
+  "BtnSave": {
+    "Values": {
+      "cs-CZ": "Uložit"
+    }
+  },
+  "MessageBoxRequestCompletionError": {
+    "Values": {
+      "cs-CZ": "Chybně zadané doplnění požadavku!"
+    }
+  },
+  "MessageBoxRecapCommentsMissing": {
+    "Values": {
+      "cs-CZ": "V rekapitulaci se nacházejí záznamy, které vyžadují doplňující komentář!"
+    }
+  },
+  "MessageBoxNoRecordsToCreate": {
+    "Values": {
+      "cs-CZ": "Žádné záznamy k založení!"
+    }
+  },
+  "Yes": {
+    "Values": {
+      "cs-CZ": "Ano"
+    }
+  },
+  "No": {
+    "Values": {
+      "cs-CZ": "Ne"
+    }
+  },
+  "MessageBoxError": {
+    "Values": {
+      "cs-CZ": "Došlo k chybě"
+    }
+  }
+}

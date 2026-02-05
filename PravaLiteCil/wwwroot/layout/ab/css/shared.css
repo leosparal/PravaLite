@@ -1,0 +1,432 @@
+/* -------------------------------------------
+*
+*  Formulare
+*
+*/
+form                                {}
+form:before,
+form:after                          {content: "\0020"; display: block; height: 0; overflow: hidden;}
+form:after                          {clear: both;}
+fieldset                            {margin: 0; padding: 0;}
+fieldset.quickform-border-hidden    {border: 0;}
+legend                              {}
+
+.fieldset-box                       {padding: 10px; zoom: 1;}
+.fieldset-box:before,
+.fieldset-box:after                 {content: "\0020"; display: block; height: 0; overflow: hidden;}
+.fieldset-box:after                 {clear: both;}
+form dl                             {margin: 0 0 10px 0; zoom: 1;}
+form dl:before,
+form dl:after                       {content: "\0020"; display: block; height: 0; overflow: hidden;}
+form dl:after                       {clear: both;}
+form dt                             {margin: 0 0 5px 0;}
+form dd                             {margin: 0;}
+form div.error                      {
+   color: red;
+   font-weight: bold;
+   padding: 5px 0 0 0;
+}
+form b.required,
+form span.quick-form-required-note-asterisk {color: red; font-weight: bold; padding-left: 5px;}
+
+[readonly],
+[disabled]                          {cursor: not-allowed;}
+
+label                               {font-weight: bold;}
+label[for]                          {cursor: pointer;}
+
+/* nastavit spravny boxmodel pro neposedne form elementy */
+input,
+input[type="search"], /* override */
+button,
+select,
+textarea                            {
+   -moz-box-sizing: border-box;
+   -webkit-box-sizing: border-box;
+   box-sizing: border-box;
+}
+
+input.text,
+input.password {
+   border: 1px solid #bebebe;
+   height: 28px;
+   line-height: 28px;
+   -webkit-border-radius: 14px;
+   border-radius: 14px;
+   padding: 0 15px;
+
+   outline: none;
+}
+
+textarea {
+   border: 1px solid #bebebe;
+   -webkit-border-radius: 12px;
+   border-radius: 12px;
+   padding: 12px;
+
+   outline: none;
+}
+
+input.text:focus,
+input.password:focus,
+textarea:focus {
+   border-color: #7a7a7a;
+}
+
+input + label,
+label + input,
+label + select,
+select + label                      {margin-left: .25em;}
+
+form + form {
+   margin-top: 60px;
+}
+
+.fulltext textarea   {
+   width: 100%;
+}
+
+.fullinput {
+   display: block;
+   overflow: hidden;
+   zoom: 1;
+}
+.fullinput input {
+   width: 100%;
+}
+
+
+/**
+ * -------------------
+ * hlavni box
+ */
+.main-box {
+   border: 1px solid #f4f6f7;
+   -webkit-box-shadow: 0 0 8px 0 rgba(0,0,0,0.1);
+   box-shadow: 0 0 8px 0 rgba(0,0,0,0.1);
+	background: #ebecea;
+}
+
+/**
+ * -------------------
+ * hlavni nadpis
+ */
+.main-title {
+   border-bottom: 1px solid #f4f6f7;
+   padding: 19px 27px 17px;
+}
+.main-title h2 {
+   font-size: 28px;
+   text-transform: uppercase;
+   margin: 0;
+}
+
+/**
+ * -------------------
+ * oddelovaci cara
+ */
+hr.hr {
+   border: 0;
+   border-bottom: 1px solid #f4f6f7;
+   height: 0;
+   margin: 0;
+}
+
+
+/**
+ * -------------------
+ * btns
+ */
+.btn,
+.btn-big,
+.btn-gray,
+.btn-big-gray {
+   display: inline-block;
+   =display: inline;
+   =zoom: 1;
+   line-height: 30px;
+	background: #99cc34;
+	background: -moz-linear-gradient(top,  #99cc34 0%, #aada49 49%, #aada49 49%, #95c82f 50%, #7aad14 100%);
+	background: -webkit-gradient(linear, left top, left bottom, color-stop(0%,#99cc34), color-stop(49%,#aada49), color-stop(49%,#aada49), color-stop(50%,#95c82f), color-stop(100%,#7aad14));
+	background: -webkit-linear-gradient(top,  #99cc34 0%,#aada49 49%,#aada49 49%,#95c82f 50%,#7aad14 100%);
+	background: -o-linear-gradient(top,  #99cc34 0%,#aada49 49%,#aada49 49%,#95c82f 50%,#7aad14 100%);
+	background: -ms-linear-gradient(top,  #99cc34 0%,#aada49 49%,#aada49 49%,#95c82f 50%,#7aad14 100%);
+	background: linear-gradient(to bottom,  #99cc34 0%,#aada49 49%,#aada49 49%,#95c82f 50%,#7aad14 100%);
+	filter: progid:DXImageTransform.Microsoft.gradient( startColorstr='#99cc34', endColorstr='#7aad14',GradientType=0 );
+	color: #000;
+   text-decoration: none;
+   font-size: 15px;
+   font-weight: bold;
+   font-style: normal;
+   padding: 0 15px;
+   border: 1px solid #99cc33;
+   border-radius: 5px;
+   vertical-align: middle;
+   outline: none;
+}
+.btn-big,
+.btn-big-gray {
+   line-height: 45px;
+   padding: 0 30px;
+   font-size: 18px;
+}
+.btn-gray,
+.btn-big-gray {
+   border-color: #d2d1d1;
+	background: #f2f2f2;
+	background: -moz-linear-gradient(top,  #f2f2f2 0%, #fdfdfd 49%, #ececec 50%, #ececec 50%, #e0e0e0 100%);
+	background: -webkit-gradient(linear, left top, left bottom, color-stop(0%,#f2f2f2), color-stop(49%,#fdfdfd), color-stop(50%,#ececec), color-stop(50%,#ececec), color-stop(100%,#e0e0e0));
+	background: -webkit-linear-gradient(top,  #f2f2f2 0%,#fdfdfd 49%,#ececec 50%,#ececec 50%,#e0e0e0 100%);
+	background: -o-linear-gradient(top,  #f2f2f2 0%,#fdfdfd 49%,#ececec 50%,#ececec 50%,#e0e0e0 100%);
+	background: -ms-linear-gradient(top,  #f2f2f2 0%,#fdfdfd 49%,#ececec 50%,#ececec 50%,#e0e0e0 100%);
+	background: linear-gradient(to bottom,  #f2f2f2 0%,#fdfdfd 49%,#ececec 50%,#ececec 50%,#e0e0e0 100%);
+	filter: progid:DXImageTransform.Microsoft.gradient( startColorstr='#f2f2f2', endColorstr='#e0e0e0',GradientType=0 );
+}
+.btn-big-gray {
+
+}
+.btn:hover,
+.btn-big:hover {
+   background: #99cc34;
+}
+.btn-gray:hover,
+.btn-big-gray:hover {
+	background: #f2f2f2;
+}
+
+
+/**
+ * btns <> - presun mezi tabulkami
+ */
+.btn-move   {
+   display: -moz-inline-box;
+   display: inline-block;
+   =display: inline;
+   =zoom: 1;
+   width: 31px;
+   height: 31px;
+   vertical-align: top;
+   background-image: url('move-btns.png');
+   background-repeat: no-repeat;
+   font-size: 0;
+   line-height: 0;
+   text-indent: -9999px;
+   outline: none;
+}
+.btn-toleft {
+   background-position: 0 0;
+}
+.btn-toright {
+   background-position: 0 -31px;
+}
+.btn-tobottom {
+   background-position: 0 -62px;
+}
+.btn-totop {
+   background-position: 0 -93px;
+}
+.btn-move:hover {
+   opacity: .75;
+}
+
+/* presun mezi tabulkami */
+.move-btns {
+   text-align: center;
+   margin: 20px 0;
+}
+.move-btns .btn-totop,
+.move-btns .btn-tobottom {
+   margin: 0 4px;
+}
+.move-btns .btn-toleft,
+.move-btns .btn-toright {
+   margin: 5px 0;
+}
+
+/**
+ * hlavni akce pod formularem
+ */
+.main-buttons  {
+   text-align: right;
+   padding: 39px 28px 0;
+}
+.main-buttons .btn-big,
+.main-buttons .btn-big-gray {
+   margin-left: 7px;
+}
+
+/**
+ * sbaleni/rozbaleni
+ */
+.packer {
+   display: -moz-inline-box;
+   display: inline-block;
+   =display: inline;
+   =zoom: 1;
+   width: 26px;
+   height: 26px;
+   vertical-align: middle;
+   background-image: url('packer.gif');
+   background-repeat: no-repeat;
+   background-position: 0 0;
+   font-size: 0;
+   line-height: 0;
+   text-indent: -9999px;
+   margin-right: 7px;
+}
+.packer.open {
+   background-position: 0 -26px;
+}
+
+
+/**
+ * casti formularu
+ */
+.part {
+   padding: 40px 0;
+}
+.part-header,
+.part-header-person {
+   padding: 0 28px;
+   margin: -20px 0 20px 0;
+}
+.part-header h3 {
+   margin: 0;
+   display: -moz-inline-box;
+   display: inline-block;
+   =display: inline;
+   =zoom: 1;
+   vertical-align: middle;
+}
+/* osoba */
+.part-header-person {
+   background-color: #f3f3f2;
+   margin: -40px 0 20px 0;
+   padding: 28px 28px 32px;
+   border-bottom: 1px solid #f4f6f7;
+}
+.part-header-person h3 {
+   margin: 0 0 2px 0;
+}
+.part-header-person p {
+   font-size: 18px;
+   font-weight: bold;
+   margin: 0;
+}
+
+.part-content {
+   padding: 0 26px;
+}
+
+/**
+ * sloupce
+ */
+.col-left,
+.col-right {
+   width: 408px;
+}
+.col-left {
+   float: left;
+}
+.col-right {
+   float: right;
+}
+
+/**
+ * tabulka + info
+ */
+.col-right.info {
+   width: 462px;
+}
+.info .info-content {
+   background-color: #7a7a7a;
+   color: #fff;
+   font-style: italic;
+   padding: 20px 27px 25px;
+   -webkit-border-radius: 12px;
+   border-radius: 12px;
+   text-align: justify;
+   position: relative;
+}
+.info .info-content:after {
+   content: '';
+   display: block;
+   width: 9px;
+   height: 18px;
+   background: url('info-bubble-arr.png') 0 0 no-repeat;
+   position: absolute;
+   top: 50px;
+   left: -9px;
+}
+
+.table-x-info {}
+.table-x-info .buttons {
+   text-align: center;
+   padding: 18px 0 0 0;
+}
+.table-x-info .buttons .btn
+.table-x-info .buttons .btn-gray {
+   margin: 0 2px;
+}
+.table-x-info .info-content .buttons {
+   text-align: right;
+   padding: 25px 0 0 0;
+}
+.table-x-info .info-content .buttons .btn,
+.table-x-info .info-content .buttons .btn-gray {
+   margin: 0;
+}
+
+/**
+ * dve tabulky vedle sebe <>
+ */
+.move-rl-tables .move-btns {
+   float: left;
+   width: 31px;
+   padding: 0;
+   margin: 94px 0 0 26px;
+}
+
+
+.switch-content {
+   padding-top: 35px;
+}
+
+
+/**
+ * --------------------
+ * strankovani
+ */
+.pagination {
+   text-align: right;
+   font-weight: bold;
+   margin-top: 20px;
+   padding: 0 10px;
+}
+.pagination a {
+   text-decoration: none;
+   color: #2c2b2b;
+   font-weight: bold;
+   display: -moz-inline-box;
+   display: inline-block;
+   =display: inline;
+   =zoom: 1;
+   outline: none;
+   vertical-align: top;
+   margin: 0 3px;
+}
+.pagination .page-current {
+   padding: 0 6px;
+   font-weight: normal;
+   border: 1px solid #bebebe;
+   background-color: #fff;
+   margin: 0;
+}
+.pagination a:hover,
+.pagination a:focus {
+   text-decoration: underline;
+}
+.pagination .page-current:hover,
+.pagination .page-current:focus {
+   text-decoration: none;
+}

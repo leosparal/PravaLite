@@ -1,0 +1,237 @@
+{
+  "Title": {
+    "Values": {
+      "cs-CZ": "Žádost"
+    }
+  },
+  "HeaderText": {
+    "Values": {
+      "cs-CZ": "Zde můžete vybrat jednu nebo více osob a přidelit jim požadavovaná práva. Pro rychlejší a jednodušší zadání můžete použít přednastavené vzory a fulltextové vyhledávání."
+    }
+  },
+  "RequestHeader": {
+    "Values": {
+      "cs-CZ": "Zažádat o práva"
+    }
+  },
+  "RequestInfo": {
+    "Values": {
+      "cs-CZ": "Klikněte na položku v tabulce vlevo a zelenou šipkou uprostřed ji přesuňte do výběru vpravo."
+    }
+  },
+  "RequestTabHeader": {
+    "Values": {
+      "cs-CZ": "Vyberte osobu, které chcete přidělit práva:"
+    }
+  },
+  "TabNo": {
+    "Values": {
+      "cs-CZ": "Os.č."
+    }
+  },
+  "TabFirstName": {
+    "Values": {
+      "cs-CZ": "Jméno"
+    }
+  },
+  "TabLastName": {
+    "Values": {
+      "cs-CZ": "Příjmení"
+    }
+  },
+  "TabApplication": {
+    "Values": {
+      "cs-CZ": "Název aplikace"
+    }
+  },
+  "TabGroup": {
+    "Values": {
+      "cs-CZ": "Název skupiny práv"
+    }
+  },
+  "TabTooltipCompany": {
+    "Values": {
+      "cs-CZ": "Firma:"
+    }
+  },
+  "TabTooltipDepartment": {
+    "Values": {
+      "cs-CZ": "Oddělení:"
+    }
+  },
+  "TabTooltipManager": {
+    "Values": {
+      "cs-CZ": "Nadřízený:"
+    }
+  },
+  "TabTooltipFunction": {
+    "Values": {
+      "cs-CZ": "Funkce:"
+    }
+  },
+  "TabTooltipAppDescription": {
+    "Values": {
+      "cs-CZ": "Popis aplikace:"
+    }
+  },
+  "TabTooltipRightsDescription": {
+    "Values": {
+      "cs-CZ": "Popis práv:"
+    }
+  },
+  "TabTooltipRightsApproves": {
+    "Values": {
+      "cs-CZ": "Garant:"
+    }
+  },
+  "PersonTabHeader": {
+    "Values": {
+      "cs-CZ": "Vybrané osoby:"
+    }
+  },
+  "RightsHeader": {
+    "Values": {
+      "cs-CZ": "Práva"
+    }
+  },
+  "RightsUsePattern": {
+    "Values": {
+      "cs-CZ": "Použít vzor"
+    }
+  },
+  "RightsPatternInfo": {
+    "Values": {
+      "cs-CZ": "Vlevo vyberte požadovaný vzor a vpravo můžete upravit přednastavenou sadu práv. Výběr potvrďte zelenou šipkou dolů."
+    }
+  },
+  "RightsPatternTabName": {
+    "Values": {
+      "cs-CZ": "Název vzoru"
+    }
+  },
+  "TabApplicationName": {
+    "Values": {
+      "cs-CZ": "Název aplikace"
+    }
+  },
+  "TabGroupName": {
+    "Values": {
+      "cs-CZ": "Název skupiny"
+    }
+  },
+  "TabTransferInfo": {
+    "Values": {
+      "cs-CZ": "Klikněte na práva v tabulce vlevo a přesuňte je zelenou šipkou do výběru vpravo."
+    }
+  },
+  "RecapHeader": {
+    "Values": {
+      "cs-CZ": "Rekapitulace"
+    }
+  },
+  "RecapInfoOk": {
+    "Values": {
+      "cs-CZ": "Přehled práv o které lze zažádat bez upřesnění."
+    }
+  },
+  "RecapInfoAddDetails": {
+    "Values": {
+      "cs-CZ": "Práva vyžadující upřesnění k žádosti. Ke každému záznamu můžete vložit komentář kliknutím na požadovaný řádek."
+    }
+  },
+  "RecapInfoError": {
+    "Values": {
+      "cs-CZ": "Práva uvedená níže nelze založit. Žádost s těmito právy není možné odeslat."
+    }
+  },
+  "CommentInfo": {
+    "Values": {
+      "cs-CZ": "Zde můžete vložit souhrnný komentář k Vašemu požadavku."
+    }
+  },
+  "CommentPlaceholder": {
+    "Values": {
+      "cs-CZ": "Komentář k požadavku ..."
+    }
+  },
+  "DialogCommentHeader": {
+    "Values": {
+      "cs-CZ": "Komentář"
+    }
+  },
+  "DialogCommentInfo": {
+    "Values": {
+      "cs-CZ": "Uveďte komentář:"
+    }
+  },
+  "BtnCreate": {
+    "Values": {
+      "cs-CZ": "Potvrdit/založit"
+    }
+  },
+  "BtnCheck": {
+    "Values": {
+      "cs-CZ": "Zkontrolovat"
+    }
+  },
+  "BtnDown": {
+    "Values": {
+      "cs-CZ": "dolů"
+    }
+  },
+  "BtnSave": {
+    "Values": {
+      "cs-CZ": "Uložit"
+    }
+  },
+  "BtnCancel": {
+    "Values": {
+      "cs-CZ": "Zrušit"
+    }
+  },
+  "MessageBoxNoRightOrPerson": {
+    "Values": {
+      "cs-CZ": "Nebyla vybrána osoba nebo právo!"
+    }
+  },
+  "MessageBoxNCommentError": {
+    "Values": {
+      "cs-CZ": "Chybně zadané doplnění požadavku!"
+    }
+  },
+  "MessageBoxRecapCommentError": {
+    "Values": {
+      "cs-CZ": "V rekapitulaci se nacházejí záznamy, které vyžadují doplňující komentář!"
+    }
+  },
+  "MessageBoxNoRecords": {
+    "Values": {
+      "cs-CZ": "Žádné záznamy k založení!"
+    }
+  },
+  "MessageBoxError": {
+    "Values": {
+      "cs-CZ": "Došlo k chybě"
+    }
+  },
+  "PersonsAdd": {
+    "Values": {
+      "cs-CZ": "Výběr označené/-ných osob/y"
+    }
+  },
+  "PersonsAddAll": {
+    "Values": {
+      "cs-CZ": "Výběr všech osob (chvíli načítá)"
+    }
+  },
+  "PersonsRemove": {
+    "Values": {
+      "cs-CZ": "Odebrání označené/-ných osob/y"
+    }
+  },
+  "PersonsRemoveAll": {
+    "Values": {
+      "cs-CZ": "Odebrání všech osob"
+    }
+  }
+}

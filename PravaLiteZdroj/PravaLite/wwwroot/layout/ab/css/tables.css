@@ -1,0 +1,99 @@
+table {
+   width: 100%;
+}
+th {
+   padding: 0 13px 5px;
+   font-weight: bold;
+   font-size: 15px;
+   text-align: left;
+   vertical-align: middle;
+   height: 31px;
+}
+thead td {
+   padding: 0 5px 0 0;
+   height: 38px;
+   vertical-align: top;
+}
+tbody td {
+   padding: 10px 13px;
+   background-color: #fff;
+   border: 1px solid #e5eaed;
+}
+
+tbody tr.row-first td {
+   border-top: 1px solid #bebebe;
+}
+tbody tr.row-last td {
+   border-bottom: 1px solid #bebebe;
+}
+tbody td.td-first {
+   border-left: 1px solid #bebebe;
+}
+tbody td.td-last {
+   border-right: 1px solid #bebebe;
+}
+
+tbody td.row-check {
+   background: none;
+   border: none !important;
+}
+th.row-check,
+tbody td.row-check {
+   padding-left: 5px;
+   padding-right: 13px;
+   width: 21px;
+}
+
+/* filtrace */
+thead select,
+thead .select2-container,
+thead input.text {
+   width: 100%;
+}
+
+/* razeni */
+table .sortBy {
+   display: -moz-inline-box;
+   display: inline-block;
+   =display: inline;
+   =zoom: 1;
+   vertical-align: middle;
+   width: 18px;
+   height: 25px;
+   padding: 3px 0;
+   margin-left: 8px;
+}
+table .sortBy a {
+   display: block;
+   width: 18px;
+   height: 12px;
+   vertical-align: top;
+   background-image: url('sort.png');
+   background-repeat: no-repeat;
+   font-size: 0;
+   line-height: 0;
+   text-indent: -9999px;
+}
+table .sortBy a.sort-asc {
+   background-position: 0 0;
+}
+table .sortBy a.sort-desc {
+   background-position: 0 -12px;
+   border-top: 1px solid #bebebe;
+}
+table .sortBy a.sort-asc.active,
+table .sortBy a.sort-asc:hover,
+table .sortBy a.sort-asc:focus {
+   background-position: 0 -24px;
+}
+table .sortBy a.sort-desc.active,
+table .sortBy a.sort-desc:hover,
+table .sortBy a.sort-desc:focus {
+   background-position: 0 -36px;
+}
+
+
+.table-3cols th,
+.table-3cols td {
+   width: 33.33%;
+}

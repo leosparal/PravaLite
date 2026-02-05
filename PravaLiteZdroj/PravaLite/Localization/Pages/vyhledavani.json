@@ -1,0 +1,252 @@
+{
+  "Title": {
+    "Values": {
+      "cs-CZ": "Vyhledávání"
+    }
+  },
+  "HeaderText": {
+    "Values": {
+      "cs-CZ": "Zde se můžete podívat na stav řesení Vašich požadavků, na práva Vašich podřízených a vyhledávat v kompletním přehledu všech existujících práv s pomocí fulltextového vyhledávání."
+    }
+  },
+  "MyRightsHeader": {
+    "Values": {
+      "cs-CZ": "Moje požadavky"
+    }
+  },
+  "FilerWaitingForApprove": {
+    "Values": {
+      "cs-CZ": "Čeká na schválení"
+    }
+  },
+  "FilerWaitingForRealization": {
+    "Values": {
+      "cs-CZ": "Čeká na realizaci"
+    }
+  },
+  "FilerReady": {
+    "Values": {
+      "cs-CZ": "Připraveno"
+    }
+  },
+  "FilerDone": {
+    "Values": {
+      "cs-CZ": "Realizováno"
+    }
+  },
+  "FilerDenied": {
+    "Values": {
+      "cs-CZ": "Zamítnuto"
+    }
+  },
+  "FilerDate": {
+    "Values": {
+      "cs-CZ": "Datum:"
+    }
+  },
+  "TabRequestsNo": {
+    "Values": {
+      "cs-CZ": "č.p."
+    }
+  },
+  "TabRequestsPerson": {
+    "Values": {
+      "cs-CZ": "os.č."
+    }
+  },
+  "TabRequestsFirstName": {
+    "Values": {
+      "cs-CZ": "Jméno"
+    }
+  },
+  "TabRequestsLastName": {
+    "Values": {
+      "cs-CZ": "Příjmení"
+    }
+  },
+  "TabRequestsCompany": {
+    "Values": {
+      "cs-CZ": "Firma"
+    }
+  },
+  "TabRequestsApplication": {
+    "Values": {
+      "cs-CZ": "Aplikace"
+    }
+  },
+  "TabRequestsRight": {
+    "Values": {
+      "cs-CZ": "Právo"
+    }
+  },
+  "TabRequestsStatus": {
+    "Values": {
+      "cs-CZ": "Stav"
+    }
+  },
+  "PersonsRights": {
+    "Values": {
+      "cs-CZ": "Práva podřízených osob"
+    }
+  },
+  "TabPersonsNo": {
+    "Values": {
+      "cs-CZ": "Os.č."
+    }
+  },
+  "TabPersonsCompany": {
+    "Values": {
+      "cs-CZ": "Firma"
+    }
+  },
+  "TabPersonsFirstName": {
+    "Values": {
+      "cs-CZ": "Jméno"
+    }
+  },
+  "TabPersonsLastName": {
+    "Values": {
+      "cs-CZ": "Příjmení"
+    }
+  },
+  "TabPersonRightsCompany": {
+    "Values": {
+      "cs-CZ": "Firma"
+    }
+  },
+  "TabPersonRightsApplication": {
+    "Values": {
+      "cs-CZ": "Aplikace"
+    }
+  },
+  "TabPersonRightsRight": {
+    "Values": {
+      "cs-CZ": "Právo"
+    }
+  },
+  "AllRights": {
+    "Values": {
+      "cs-CZ": "Všechna práva"
+    }
+  },
+  "AllRightsTabCompany": {
+    "Values": {
+      "cs-CZ": "Firma"
+    }
+  },
+  "AllRightsTabApplication": {
+    "Values": {
+      "cs-CZ": "Aplikace"
+    }
+  },
+  "AllRightsTabRight": {
+    "Values": {
+      "cs-CZ": "Právo"
+    }
+  },
+  "DialogDefaultPasswordsTitle": {
+    "Values": {
+      "cs-CZ": "Výchozí hesla"
+    }
+  },
+  "DialogDefaultPasswordsText": {
+    "Values": {
+      "cs-CZ": "Výchozí hesla zvolené osoby jsou:"
+    }
+  },
+  "TabRequestsTooltipApplicationDescription": {
+    "Values": {
+      "cs-CZ": "Popis aplikace:"
+    }
+  },
+  "TabRequestsTooltipGroupDescription": {
+    "Values": {
+      "cs-CZ": "Popis skupiny práv:"
+    }
+  },
+  "TabRequestsTooltipDate": {
+    "Values": {
+      "cs-CZ": "Datum žádosti:"
+    }
+  },
+  "TabRequestsTooltipManagers": {
+    "Values": {
+      "cs-CZ": "Schvalovatelé:"
+    }
+  },
+  "TabPersonsTooltipCompany": {
+    "Values": {
+      "cs-CZ": "Firma:"
+    }
+  },
+  "TabPersonsTooltipDepartment": {
+    "Values": {
+      "cs-CZ": "Oddělení:"
+    }
+  },
+  "TabPersonsTooltipManager": {
+    "Values": {
+      "cs-CZ": "Nadřízený:"
+    }
+  },
+  "TabPersonsTooltipFunction": {
+    "Values": {
+      "cs-CZ": "Funkce:"
+    }
+  },
+  "TabPersonsTooltipADLogin": {
+    "Values": {
+      "cs-CZ": "AD Login:"
+    }
+  },
+  "TabPersonRightsTooltipApplicationDescription": {
+    "Values": {
+      "cs-CZ": "Popis aplikace:"
+    }
+  },
+  "TabPersonRightsTooltipValidTo": {
+    "Values": {
+      "cs-CZ": "Platnost do:"
+    }
+  },
+  "TabPersonRightsTooltipDescription": {
+    "Values": {
+      "cs-CZ": "Popis:"
+    }
+  },
+  "TabPersonRightsTooltipManagers": {
+    "Values": {
+      "cs-CZ": "Schvalovatelé:"
+    }
+  },
+  "TabAllRightsTooltipApplicationDescription": {
+    "Values": {
+      "cs-CZ": "Popis aplikace:"
+    }
+  },
+  "TabAllRightsTooltipRightsDescription": {
+    "Values": {
+      "cs-CZ": "Popis práv:"
+    }
+  },
+  "TabAllRightsTooltipRightsApproves": {
+    "Values": {
+      "cs-CZ": "Garant:"
+    }
+  },
+  "BtnClose": {
+    "Values": {
+      "cs-CZ": "Zavřít"
+    }
+  },
+  "UnlimitedValidity": {
+    "Values": {
+      "cs-CZ": "Neomezeno"
+    }
+  },
+  "MessageBoxError": {
+    "Values": {
+      "cs-CZ": "Došlo k chybě"
+    }
+  }
+}

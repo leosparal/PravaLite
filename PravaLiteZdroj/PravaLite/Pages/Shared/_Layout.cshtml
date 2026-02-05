@@ -1,0 +1,110 @@
+﻿@using Microsoft.AspNetCore.Mvc.Localization
+@using PravaLite.Common;
+@inject IViewLocalizer Localizer
+
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+    <title>@(ViewData["Title"] is not null ? (string)ViewData["Title"]! + " - " : "")Aplikace práva</title>
+    <meta name="author" content="" />
+    <meta name="copyright" content="" />
+    <meta name="robots" content="index, follow" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="description" content="" />
+    <meta name="keywords" content="" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+
+    <link rel="stylesheet" type="text/css" href="~/layout/hc/css/fonts/Helvetica/font.css" />
+    <link rel="stylesheet" type="text/css" href="~/layout/hc/css/normalize.css" />
+    <link rel="stylesheet" type="text/css" href="~/layout/hc/js/select2/select2.css" />
+    <link rel="stylesheet" type="text/css" href="~/layout/hc/js/iCheck/hc.css" />
+    <link rel="stylesheet" type="text/css" href="~/layout/hc/css/web.css" />
+    <link rel="stylesheet" type="text/css" href="~/layout/hc/css/shared.css" />
+    <link rel="stylesheet" type="text/css" href="~/layout/hc/css/various.css" />
+    <link rel="stylesheet" type="text/css" href="~/layout/hc/dataTables/jquery.dataTables.css" />
+    <link rel="stylesheet" type="text/css" href="~/layout/hc/css/sweetalert2.min.css" />
+    <link rel="stylesheet" type="text/css" href="~/layout/hc/jquery-ui/jquery-ui.min.css" />
+    <link rel="stylesheet" type="text/css" href="~/js/fancybox/jquery.fancybox.css?v=2.1.5" media="screen" />
+    <script type="text/javascript" src="~/js/jquery.min.js"></script>
+    <script type="text/javascript" src="~/layout/hc/js/select2/select2.min.js"></script>
+    <script type="text/javascript" src="~/layout/hc/js/select2/select2_locale_cs.js"></script>
+    <script type="text/javascript" src="~/layout/hc/js/iCheck/icheck.min.js"></script>
+    <script type="text/javascript" src="~/js/jquery.dataTables.min.js"></script>
+    <script type="text/javascript" src="~/js/jquery-ui.min.js"></script>
+    <script type="text/javascript" src="~/js/jquery.maskedinput.min.js"></script>
+    <script type="text/javascript" src="~/js/jquery.datepicker.cs.js"></script>
+    <script type="text/javascript" src="~/js/fancybox/jquery.fancybox.js?v=2.1.5"></script>
+    <script type="text/javascript" src="~/js/fancybox/helpers/jquery.fancybox-media.js?v=1.0.6"></script>
+    <script type="text/javascript" src="~/js/sweetalert2.all.min.js"></script>
+    <script type="text/javascript" src="~/js/common.js?v=1.0"></script>
+
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+    <link rel="manifest" href="/site.webmanifest">
+    <link rel="mask-icon" href="/safari-pinned-tab.svg" color="#5bbad5">
+    <meta name="msapplication-TileColor" content="#2d89ef">
+    <meta name="theme-color" content="#ffffff">
+
+    <script type="text/javascript">
+        $(function () {
+            $('select').select2();
+
+            $('input[type="checkbox"], input[type="radio"]').iCheck({
+                checkboxClass: 'icheckbox_hc',
+                radioClass: 'iradio_hc',
+                increaseArea: '10%'
+            });
+
+            $('.fancybox-media').fancybox({
+                openEffect: 'none',
+                closeEffect: 'none',
+                helpers: {
+                    media: {}
+                }
+            });
+        });
+    </script>
+</head>
+<body class="page-homepage">
+    <div class="page">
+        <form id="Form1">
+            <div class="page-header">
+                <div class="page-header-box content-area clearfix">
+
+                    <div class="page-logo">
+                        <a asp-page="Index">
+                            <img src="~/layout/hc/css/logo.png" alt="Home Credit" width="137" height="104" />
+                        </a>
+                    </div>
+
+                    <div class="page-header-text">
+                        <h1 id="hlavickaNadpis">@Localizer["AppTitle"]@(ViewData["Title"] is not null ? " - " + (string)ViewData["Title"]! : "")</h1>
+                        <p id="hlavickaText">@ViewData["HeadText"]</p>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="page-area content-area">
+                <div class="page-content">
+                    <div>
+                        @RenderBody()
+                    </div>
+                </div>
+            </div>
+
+            <div class="page-footer">
+                <div class="page-footer-box content-area clearfix">
+                    <div class="page-copyright">
+                        &copy; @Localizer["Copyright"]
+                    </div>
+                    <div class="page-user"><span id="footerUser">@Localizer["LoggedUser"]: @ViewData["CurrentUserLogin"]</span> | <a href="@Model.AppOptions.HelpUrl" target="_blank">@Localizer["HelpHyperlinkName"]</a></div>
+                </div>
+            </div>
+        </form>
+    </div>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

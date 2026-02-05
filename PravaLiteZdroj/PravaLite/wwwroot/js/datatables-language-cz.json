@@ -1,0 +1,18 @@
+﻿{
+	"processing":   "Provádím...",
+	"loadingRecords": "Načítám...",
+	"lengthMenu":   "Počet záznamů: _MENU_",
+	"zeroRecords":  "Žádné záznamy nebyly nalezeny",
+	"info":         "Zobrazuji _START_ až _END_ z _TOTAL_ záznamů",
+	"infoEmpty":    "Zobrazuji 0 až 0 z 0 záznamů",
+	"infoFiltered": "(filtrováno z celkem _MAX_ záznamů)",
+	"emptyTable": "Žádné dostupné záznamy",
+	"infoPostFix":  "",
+	"search":       "Hledat:",
+	"paginate": {
+	   "first":    "První",
+	   "previous": "Předchozí",
+	   "next":     "Další",
+	   "last":     "Poslední"
+	}
+}

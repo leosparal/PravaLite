@@ -1,0 +1,207 @@
+{
+  "Title": {
+    "Values": {
+      "cs-CZ": "Schvalování"
+    }
+  },
+  "HeaderText": {
+    "Values": {
+      "cs-CZ": "Zde můžete schválit požadovaná práva. Po výběru konkrétní osoby se zobrazí práva o která má zažádáno."
+    }
+  },
+  "ApproveHeader": {
+    "Values": {
+      "cs-CZ": "Schválit práva"
+    }
+  },
+  "ApproveInfo": {
+    "Values": {
+      "cs-CZ": "V tabulce vyberte ke schválení nebo zamítnutí. Práva bez výběru zůstanou zde."
+    }
+  },
+  "ApproveTabId": {
+    "Values": {
+      "cs-CZ": "Číslo požadavku"
+    }
+  },
+  "ApproveTabUser": {
+    "Values": {
+      "cs-CZ": "Uživatel"
+    }
+  },
+  "ApproveTabApplication": {
+    "Values": {
+      "cs-CZ": "Aplikace"
+    }
+  },
+  "ApproveTabRight": {
+    "Values": {
+      "cs-CZ": "Právo"
+    }
+  },
+  "ApproveTabSuperior": {
+    "Values": {
+      "cs-CZ": "Nadřízený"
+    }
+  },
+  "ApproveTabYes": {
+    "Values": {
+      "cs-CZ": "Schválit"
+    }
+  },
+  "ApproveTabNo": {
+    "Values": {
+      "cs-CZ": "Zamítnout"
+    }
+  },
+  "BtnApproveSelected": {
+    "Values": {
+      "cs-CZ": "Potvrdit výběr"
+    }
+  },
+  "MessageBoxApproveError": {
+    "Values": {
+      "cs-CZ": "Nebyl vybrán požadavek ke schválení nebo zamítnutí!"
+    }
+  },
+  "ApproveTabTooltipDescriptionApp": {
+    "Values": {
+      "cs-CZ": "Popis aplikace:"
+    }
+  },
+  "ApproveTabTooltipDescriptionRights": {
+    "Values": {
+      "cs-CZ": "Popis práv:"
+    }
+  },
+  "ApproveTabTooltipNotes": {
+    "Values": {
+      "cs-CZ": "Poznámky:"
+    }
+  },
+  "ApproveTabTooltipRole": {
+    "Values": {
+      "cs-CZ": "Schvaluji jako:"
+    }
+  },
+  "ApproveTabGroupDepartment": {
+    "Values": {
+      "cs-CZ": "Oddělení:"
+    }
+  },
+  "ApproveTabGroupManager": {
+    "Values": {
+      "cs-CZ": "Nadřízený:"
+    }
+  },
+  "ApproveTabGroupFunction": {
+    "Values": {
+      "cs-CZ": "Funkce:"
+    }
+  },
+  "RecapHeader": {
+    "Values": {
+      "cs-CZ": "Rekapitulace"
+    }
+  },
+  "RecapInfoApprove": {
+    "Values": {
+      "cs-CZ": "<b>Tato práva budou <span style=\"color:green;\">SCHVÁLENA</span>.</b><br />Komentáře pro schválení jsou nepovinné."
+    }
+  },
+  "RecapInfoReject": {
+    "Values": {
+      "cs-CZ": "<b>Tato práva budou <span style=\"color:red;\">ZAMÍTNUTA</span>.</b><br />Zdůvodnění zamítnutí práv je <b>povinné</b>. Vyplňte důvody jednotlivě nebo pomocí souhrnného komentáře."
+    }
+  },
+  "RecapTabNo": {
+    "Values": {
+      "cs-CZ": "Os.č."
+    }
+  },
+  "RecapTabFirstName": {
+    "Values": {
+      "cs-CZ": "Jméno"
+    }
+  },
+  "RecapTabLastName": {
+    "Values": {
+      "cs-CZ": "Příjmení"
+    }
+  },
+  "RecapTabApplication": {
+    "Values": {
+      "cs-CZ": "Název aplikace"
+    }
+  },
+  "RecapTabRightsGroup": {
+    "Values": {
+      "cs-CZ": "Název skupiny práv"
+    }
+  },
+  "RecapCommentInfoApprove": {
+    "Values": {
+      "cs-CZ": "<i>Pozn. jednotlivé zdůvodnění je možné zapsat kliknutím na příslušný řádek.<br />Jednotlivé zdůvodnění je nadřazeno souhrnnému zdůvodnění.</i>"
+    }
+  },
+  "RecapCommentInfoReject": {
+    "Values": {
+      "cs-CZ": "<i>Pozn. jednotlivé zdůvodnění zapíšete kliknutím na příslušný řádek.<br />Jednotlivé zdůvodnění je nadřazeno souhrnnému zdůvodnění.</i>"
+    }
+  },
+  "RecapCommentApproveCheckboxText": {
+    "Values": {
+      "cs-CZ": "NEPOVINNÉ: Pro zadání souhrnného komentáře zaklikněte checkbox."
+    }
+  },
+  "RecapCommentRejectCheckboxText": {
+    "Values": {
+      "cs-CZ": "Pro zadání souhrnného komentáře zaklikněte checkbox a vyplňte."
+    }
+  },
+  "RecapCommentPlaceholder": {
+    "Values": {
+      "cs-CZ": "Komentář k požadavku ..."
+    }
+  },
+  "BtnRecapAccept": {
+    "Values": {
+      "cs-CZ": "Potvrdit výběr"
+    }
+  },
+  "DialogCommentTitle": {
+    "Values": {
+      "cs-CZ": "Komentář"
+    }
+  },
+  "DialogCommentText": {
+    "Values": {
+      "cs-CZ": "Uveďte komentář:"
+    }
+  },
+  "DialogCommentPlaceholder": {
+    "Values": {
+      "cs-CZ": "Komentář k požadavku ..."
+    }
+  },
+  "MessageBoxError": {
+    "Values": {
+      "cs-CZ": "Došlo k chybě"
+    }
+  },
+  "MessageBoxRecapCommentError": {
+    "Values": {
+      "cs-CZ": "Některé záznamy k <b>zamítnutí</b> vyžadují doplňující komentář."
+    }
+  },
+  "MessageBoxRecapError": {
+    "Values": {
+      "cs-CZ": "Žádné záznamy k založení!"
+    }
+  },
+  "MessageBoxCommentError": {
+    "Values": {
+      "cs-CZ": "Komentář musí obsahovat alespoň 4 znaky."
+    }
+  }
+}

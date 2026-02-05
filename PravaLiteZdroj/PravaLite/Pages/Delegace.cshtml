@@ -1,0 +1,372 @@
+﻿@page "~/delegace-prav"
+@using Microsoft.AspNetCore.Mvc.Localization
+@inject IViewLocalizer Localizer
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
+@model PravaLite.Pages.DelegaceModel
+@{
+    ViewData["Title"] = Localizer["Title"].Value;
+    ViewData["HeadText"] = Localizer["HeaderText"];
+    var requestToken = Antiforgery.GetAndStoreTokens(HttpContext).RequestToken;
+}
+
+<script type="text/javascript">
+    var vyberPodrizeneOsoby = [];
+    var vyberPravaOsoby = [];
+    var akce;
+    $(function () {
+        var dataDelegovatOsoby = $('#dataDelegovatOsoby').DataTable({
+            "processing": true,
+            "serverSide": true,
+            "searching": true,
+            "searchDelay": 400,
+            "scrollY": "250px",
+            "scrollCollapse": true,
+            "paging": true,
+            "pageLength": 10,
+            "lengthMenu": [[10, 25, 50, -1], [10, 25, 50, "Vše"]],
+            "language": {
+                "url": "js/datatables-language-cz.json"
+            },
+            "ajax": 'data/delegace/delegovat-osoby?from=delegace-prav',
+            "columns": [
+                { "data": "OSCIS" },
+                { "data": "Firma" },
+                { "data": "JMENO" },
+                { "data": "PRIJMENI" }
+            ],
+            "order": [[3, 'asc']],
+            "rowCallback": function (row, data) {
+                if ($.inArray(data.DT_RowId, vyberPodrizeneOsoby) != -1) {
+                    $(row).addClass('selected');
+                }
+                $(row).attr('title', '<small><b>@Localizer["DelegationTabTooltipCompany"]</b> ' + data.Firma + '<br /><b>@Localizer["DelegationTabTooltipDepartment"]</b> ' + data.Oddeleni + '<br /><b>@Localizer["DelegationTabTooltipFunction"]</b> ' + data.funkce + '</small>');
+                $(row).tooltip({
+                    "delay": 0,
+                    "track": true,
+                    "fade": 250,
+                    content: function () {
+                        return $(this).prop('title'); // Kvůli html v title
+                    }
+                });
+                $(row).css('cursor', 'pointer');
+            }
+        });
+
+
+        $('#dataDelegovatOsoby tbody').on('click', 'tr', function () {
+            dataDelegovatOsoby.$('tr.selected').removeClass('selected');
+            $(this).addClass('selected');
+        });
+
+        var dnes = new Date();
+        var dd = String(dnes.getDate()).padStart(2, '0');
+        var mm = String(dnes.getMonth() + 1).padStart(2, '0'); //January is 0!
+        var yyyy = dnes.getFullYear();
+
+        $("#delegaceOd").mask("99.99.9999", { placeholder: "dd.mm.yyyy" })
+                        .datepicker({
+                            dateFormat: "dd.mm.yy",
+                            minDate: 0
+                        })
+                        .datepicker($.datepicker.regional["cs"])
+                        .val(dd + '.' + mm + '.' + yyyy);
+
+        $("#delegaceDo").mask("99.99.9999", { placeholder: "dd.mm.yyyy" })
+                        .datepicker({
+                            dateFormat: "dd.mm.yy",
+                            minDate: 0
+                        })
+                        .datepicker($.datepicker.regional["cs"]);
+
+        $('#delegovatPrava').on('click', function () {
+            if (dataDelegovatOsoby.rows('.selected').data().length > 0) {
+                var osoba = dataDelegovatOsoby.row('.selected').data().DT_RowId;
+                var delegaceOd = $('#delegaceOd').val();
+                var delegaceDo = $('#delegaceDo').val();
+                var chPredatGarance = ($('#chPredatGarance').is(':checked') ? 1 : 0);
+                var chPredatRozpracovane = ($('#chPredatRozpracovane').is(':checked') ? 1 : 0);
+                var chUcastSchvalovaciProces = ($('#chUcastSchvalovaciProces').is(':checked') ? 1 : 0);
+
+                try { 
+                    var dtTed = new Date();
+                    var dtM = dtTed.getMonth();
+                    var dtD = dtTed.getDate();
+                    var dtY = dtTed.getFullYear();
+                    var dtDnes = new Date(dtY,dtM,dtD);
+                    var dtPattern = /(\d{2})\.(\d{2})\.(\d{4})/;
+                    var dtDelegaceOd = new Date(delegaceOd.replace(dtPattern, '$3-$2-$1'));
+                    var dtDelegaceDo = new Date(delegaceDo.replace(dtPattern, '$3-$2-$1'));
+
+                    if (dtDelegaceOd < dtDnes) {
+                        throw 1;
+                    }
+                    if (dtDelegaceDo < dtDnes) {
+                        throw 1;
+                    }
+
+                    if (osoba > 0 && delegaceDo.length > 0) {
+                        $.ajax({
+                            url: 'data/delegace/delegovat-prava',
+                            type: 'post',
+                            data: {
+                                o: osoba, 
+                                dtod: delegaceOd,
+                                dtdo: delegaceDo, 
+                                garance: chPredatGarance, 
+                                rozpracovane: chPredatRozpracovane, 
+                                schvalovani: chUcastSchvalovaciProces
+                            },
+                            headers: {
+                                RequestVerificationToken: '@requestToken'
+                            },
+                            dataType: 'json',
+                            success: function (data) {
+                                if (!data.some(item => !item.success)) {
+                                    $('html, body').animate({
+                                        scrollTop: $("#delegovanaPrava").offset().top
+                                    }, 2000);
+                                    dataDelegovaneOsoby.ajax.reload();
+                                } else {
+                                    Swal.fire({
+                                        html: '@Localizer["MessageBoxError"]<br>' + data.map(item => item.message).join('<br>'),
+                                        confirmButtonText: 'OK',
+                                        icon: 'error',
+                                        customClass: {
+                                            confirmButton: 'btn-big'
+                                        },
+                                    });
+                                }
+                            }
+                        });
+                    } else {
+                        throw 1;
+                    }
+                }
+                catch (err) {
+                    Swal.fire({
+                        html: '@Localizer["MessageBoxPersonDateError"]',
+                        confirmButtonText: 'OK',
+                        icon: "error",
+                        customClass: {
+                            confirmButton: 'btn-big'
+                        }
+                    });
+                }
+
+            } else {
+                Swal.fire({
+                    html: '@Localizer["MessageBoxPersonDateError"]',
+                    confirmButtonText: 'OK',
+                    icon: "error",
+                    customClass: {
+                        confirmButton: 'btn-big'
+                    }
+                });
+            }
+        });
+        $('#chPredatGarance').iCheck('update');
+        $('#chPredatRozpracovane').iCheck('update');
+        $('#chUcastSchvalovaciProces').iCheck('update');
+
+        var dataDelegovaneOsoby = $('#dataDelegovaneOsoby').DataTable({
+            "info": false,
+            "searching": false,
+            "ordering": false,
+            "scrollY": "400px",
+            "scrollCollapse": true,
+            "paging": false,
+            "bLengthChange": false,
+            "language": {
+                "url": "js/datatables-language-cz.json"
+            },
+            "ajax": 'data/delegace/delegovane-osoby',
+            "columns": [
+                { "data": "PredanoOSCIS" },
+                { "data": "PredanoJmeno" },
+                { "data": "dtZastup_od" },
+                { "data": "dtZastup_do" },
+                { "data": "prPredatGarance_cvtxt" },
+                { "data": "prPredatRozpPoz_cvtxt" },
+                { "data": "Ucastnitse_cvtxt" }
+            ],
+            "rowCallback": function (row, data) {
+                $(row).attr('title', '<small><b>@Localizer["DelegationTabTooltipDepartment"]</b> ' + data.PredanoOddeleni + '<br /><b>@Localizer["DelegationTabTooltipFunction"]</b> ' + data.PredanoFunkce + '</small>');
+                $(row).tooltip({
+                    "delay": 0,
+                    "track": true,
+                    "fade": 250,
+                    content: function () {
+                        return $(this).prop('title'); // Hack kvůli html v title
+                    }
+                });
+            }
+        });
+
+        $('#zrusitDelegaci').on('click', function () {
+            if (dataDelegovaneOsoby.column(0).data().length > 0) {
+                $.ajax({
+                    url: 'data/delegace/zrusit-delegaci',
+                    type: 'post',
+                    data: {},
+                    headers: {
+                        RequestVerificationToken: '@requestToken'
+                    },
+                    dataType: 'json',
+                    success: function (data) {
+                        if (!data.some(item => !item.success)) {
+                            $('html, body').animate({
+                                scrollTop: 0
+                            }, 2000);
+                            dataDelegovaneOsoby.ajax.reload();
+                        } else {
+                            Swal.fire({
+                                html: '@Localizer["MessageBoxError"]<br>' + data.map(item => item.message).join('<br>'),
+                                confirmButtonText: 'OK',
+                                icon: 'error',
+                                customClass: {
+                                    confirmButton: 'btn-big'
+                                },
+                            });
+                        }
+                    }
+                });
+            }
+        });
+
+        $(".i").tooltip({
+            "delay": 0,
+            "track": true,
+            "fade": 250,
+            content: function () {
+                return $(this).prop('title'); // Hack kvůli html v title
+            }
+        });
+
+        $("[title]").tooltip().mouseleave(function () {
+            $(this).tooltip("close");
+        });
+    });
+
+</script>
+
+<div class="main-box">
+    <div class="main-title">
+        <h2>@Localizer["DelegationHeader"]</h2>
+    </div>
+
+    <div class="part">
+        <div class="part-header">
+            <p>@Localizer["DelegationInfo"]</p>
+        </div>
+        <div class="part-content clearfix">
+            <table class="table-3cols" id="dataDelegovatOsoby">
+                <thead>
+                    <tr>
+                        <th>
+                            @Localizer["DelegationTabNo"]
+                        </th>
+                        <th>
+                            @Localizer["DelegationTabCompany"]
+                        </th>
+                        <th>
+                            @Localizer["DelegationTabFirstName"]
+                        </th>
+                        <th>
+                            @Localizer["DelegationTabLastName"]
+                        </th>
+                    </tr>
+                </thead>
+            </table>
+        </div>
+    </div>
+
+    <hr class="hr">
+
+    <div class="part">
+        <div class="part-header">
+            <h3>@Localizer["ValidityHeader"]</h3>
+        </div>
+        <div class="part-content clearfix">
+            <div class="validity-box">
+                <div class="i i-delegaceOd inline-block">
+                    @Localizer["DelegationDateFrom"]&nbsp;<input type="text" id="delegaceOd" style="width:90px;" />
+                </div>
+                <div class="i i-delegaceDo inline-block">
+                    @Localizer["DelegationDateTo"]&nbsp;<input type="text" id="delegaceDo" style="width:90px;" />
+                </div>
+            </div>
+            <div class="validity-box" style="margin-top:0.5em;">
+                <div class="i i-chPredatGarance inline-block" style="margin-right: 20px;" title="@Localizer["PassGuaranteeTooltip"]">
+                    <label for="chPredatGarance">
+                        <input type="checkbox" id="chPredatGarance" value="0" />
+                        @Localizer["PassGuarantee"]
+                    </label>
+                </div>
+                <div class="i i-chPredatRozpracovane inline-block" style="margin-right: 20px;" title="@Localizer["PassRequestsTooltip"]">
+                    <label for="chPredatRozpracovane">
+                        <input type="checkbox" id="chPredatRozpracovane" />
+                        @Localizer["PassRequests"]
+                    </label>
+                </div>
+                <div class="i i-chUcastSchvalovaciProces inline-block" style="margin-right: 20px;" title="@Localizer["PassRequestsProcessInfoTooltip"]">
+                    <label for="chUcastSchvalovaciProces">
+                        <input type="checkbox" id="chUcastSchvalovaciProces" />
+                        @Localizer["PassRequestsProcessInfo"]
+                    </label>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+<div class="main-buttons">
+    <input type="button" class="btn-big" id="delegovatPrava" value="@Localizer["BtnDelegation"]" />
+</div>
+
+<br />
+<br />
+<div class="main-box" id="delegovanaPrava">
+    <div class="part">
+        <div class="part-header">
+            <h3>@Localizer["PersonHeader"]</h3>
+        </div>
+        <div class="part-content clearfix">
+
+            <table class="table-3cols" id="dataDelegovaneOsoby">
+                <thead>
+                    <tr>
+                        <th>
+                            @Localizer["PersonTabNo"]
+                        </th>
+                        <th>
+                            @Localizer["PersonTabName"]
+                        </th>
+                        <th>
+                            @Localizer["PersonTabDateFrom"]
+                        </th>
+                        <th>
+                            @Localizer["PersonTabDateTo"]
+                        </th>
+                        <th>
+                            @Localizer["PersonTabGuarantees"]
+                        </th>
+                        <th>
+                            @Localizer["PersonTabRequests"]
+                        </th>
+                        <th>
+                            @Localizer["PersonTabApproval"]
+                        </th>
+                    </tr>
+                </thead>
+            </table>
+
+        </div>
+    </div>
+
+</div>
+
+<div class="main-buttons">
+    <input type="button" class="btn-big" id="zrusitDelegaci" value="@Localizer["BtnRemoveDelegation"]" />
+</div>

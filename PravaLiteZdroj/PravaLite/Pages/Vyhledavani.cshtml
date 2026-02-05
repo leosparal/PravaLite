@@ -1,0 +1,475 @@
+﻿@page "~/vyhledavani"
+@using Microsoft.AspNetCore.Mvc.Localization
+@inject IViewLocalizer Localizer
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
+@model PravaLite.Pages.VyhledavaniModel
+@{
+	ViewData["Title"] = Localizer["Title"].Value;
+	ViewData["HeadText"] = Localizer["HeaderText"];
+	var requestToken = Antiforgery.GetAndStoreTokens(HttpContext).RequestToken;
+}
+
+<script type="text/javascript">
+	var vyberPodrizeneOsoby = [];
+
+	$(function () {
+		var dataMojePozadavky = $('#dataMojePozadavky').DataTable({
+			"processing": true,
+			"serverSide": true,
+			"searching": true,
+			"searchDelay": 400,
+			"scrollY": "250px",
+			"scrollCollapse": true,
+			"paging": true,
+			"pageLength": 10,
+			"lengthMenu": [[10, 25, 50, -1], [10, 25, 50, "Vše"]],
+			"language": {
+				"url": "js/datatables-language-cz.json"
+			},
+			"deferLoading": 0,
+			"columns": [
+				{ "data": "CisloPozadavku" },
+				{ "data": "OsobniCislo" },
+				{ "data": "Jmeno" },
+				{ "data": "Prijmeni" },
+				{ "data": "AplikaceFirma" },
+				{ "data": "NazevAplikace" },
+				{ "data": "NazevSkupinaPrav" },
+				{ "data": "vlStavPozadavekPravaDetTXT" }
+			],
+			"rowCallback": function (row, data) {
+				$(row).attr('title', '<small><b>@Localizer["TabRequestsTooltipApplicationDescription"]</b> ' + data.PopisAplikace + '<hr /><b>@Localizer["TabRequestsTooltipGroupDescription"]</b> ' + data.PopisSkupinaPrav + '<hr /><b>@Localizer["TabRequestsTooltipDate"]</b> ' + FormatovatDatum(data.dtPozadavek) + '<hr /><b>@Localizer["TabRequestsTooltipManagers"]</b>' + data.Schvalovatele + '</small>');
+				$(row).tooltip({
+					"delay": 0,
+					"track": true,
+					"fade": 250,
+					content: function () {
+						return $(this).prop('title');
+					}
+				});
+			},
+			"drawCallback": function (row, data) {
+
+			}
+		});
+
+		$('#chCekaNaSchvaleni, #chCekaNaRealizaci, #chPripraveno, #chRealizovano, #chZamitnuto').on('ifChanged', function (event) {
+			dataMojePozadavky.ajax.url('data/vyhledavani/moje-pozadavky?from=vyhledavani&dt=' + $('#datumPozadavku').val() + '&stav=' + MojePozadavkyStav()).load();
+		});
+
+		$('#datumPozadavku').change(function (event) {
+			dataMojePozadavky.ajax.url('data/vyhledavani/moje-pozadavky?from=vyhledavani&dt=' + $('#datumPozadavku').val() + '&stav=' + MojePozadavkyStav()).load();
+		});
+
+		var dataPodrizeneOsoby = $('#dataPodrizeneOsoby').DataTable({
+			"processing": true,
+			"serverSide": true,
+			"searching": true,
+			"searchDelay": 400,
+			"scrollY": "250px",
+			"scrollCollapse": true,
+			"paging": true,
+			"pageLength": 10,
+			"lengthMenu": [[10, 25, 50, -1], [10, 25, 50, "Vše"]],
+			"language": {
+				"url": "js/datatables-language-cz.json"
+			},
+			"deferLoading": 0,
+			"columns": [
+				{ "data": "OSCIS" },
+				{ "data": "Firma" },
+				{ "data": "JMENO" },
+				{ "data": "PRIJMENI" },
+				{
+					"className": "dt-body-center",
+					"orderable": false,
+					"data": null,
+					"render": function (data, type, row) {
+						var img = '<img class="messageIcon passwordIcon" style="width:16px;height:16px;" src="img/key.png" title="Zobrazit hesla" onclick="ZobrazitHesla(this);" />';
+						return img;
+					},
+					"width": "15px"
+				}
+			],
+			"order": [[3, 'asc']],
+			"rowCallback": function (row, data) {
+				if ($.inArray(data.DT_RowId, vyberPodrizeneOsoby) != -1) {
+					$(row).addClass('selected');
+				}
+				$(row).attr('title', '<small><b>@Localizer["TabPersonsTooltipCompany"]</b> ' + data.Firma + '<br /><b>@Localizer["TabPersonsTooltipDepartment"]</b> ' + data.Oddeleni + '<br /><b>@Localizer["TabPersonsTooltipManager"]</b> ' + data.JmenoNadrizeny + '<br /><b>@Localizer["TabPersonsTooltipFunction"]</b> ' + data.funkce + '<br /><b>@Localizer["TabPersonsTooltipADLogin"]</b> ' + data.ADLogin + '</small>');
+				$(row).tooltip({
+					"delay": 0,
+					"track": true,
+					"fade": 250,
+					content: function () {
+						return $(this).prop('title'); // Kvůli html v title
+					}
+				});
+				$(row).css('cursor', 'pointer');
+			}
+		});
+
+		var dataPravaOsoby = $('#dataPravaOsoby').DataTable({
+			"info": false,
+			"searching": false,
+			"scrollY": "200px",
+			"scrollCollapse": true,
+			"paging": false,
+			"bLengthChange": false,
+			"language": {
+				"url": "js/datatables-language-cz.json"
+			},
+			"ajax": 'data/vyhledavani/prava-osoby?from=vyhledavani&osoba=0',
+			"columns": [
+				{ "data": "Firma" },
+				{ "data": "NazevAplikace" },
+				{ "data": "NazevSkupinaPrav" }
+			],
+			"order": [[2, "asc"]],
+			"rowCallback": function (row, data) {
+				$(row).attr('title', '<small><b>@Localizer["TabPersonRightsTooltipApplicationDescription"]</b> ' + data.PopisAplikace + '<br /><b>@Localizer["TabPersonRightsTooltipValidTo"]</b> ' + FormatovatPlatnost(data.dtPlatnostPravaDo) + '<br /><b>@Localizer["TabPersonRightsTooltipDescription"]</b> ' + data.PopisSkupinaPrav + '<br /><b>@Localizer["TabPersonRightsTooltipManagers"]</b> ' + data.PravoSchvaluje + '</small>');
+				$(row).tooltip({
+					"delay": 0,
+					"track": true,
+					"fade": 250,
+					content: function () {
+						return $(this).prop('title'); // Kvůli html v title
+					}
+				});
+			}
+		});
+
+		$('#dataPodrizeneOsoby tbody').on('click', 'tr', function () {
+			// Evidence označených
+			var id = this.id;
+			vyberPodrizeneOsoby = [];
+			vyberPodrizeneOsoby.push(id);
+
+			// Zvýraznění
+			dataPodrizeneOsoby.$('tr.selected').removeClass('selected');
+			$(this).addClass('selected');
+
+			// Načtení dat
+			dataPravaOsoby.ajax.url('data/vyhledavani/prava-osoby?from=vyhledavani&osoba=' + this.id).load();
+		});
+
+		var dataVsechnaPrava = $('#dataVsechnaPrava').DataTable({
+			"processing": true,
+			"serverSide": true,
+			"searching": true,
+			"searchDelay": 400,
+			"scrollY": "250px",
+			"scrollCollapse": true,
+			"paging": true,
+			"pageLength": 10,
+			"lengthMenu": [[10, 25, 50, -1], [10, 25, 50, "Vše"]],
+			"language": {
+				"url": "js/datatables-language-cz.json"
+			},
+			"deferLoading": 0,
+			"columns": [
+				{ "data": "Firma" },
+				{ "data": "NazevAplikace" },
+				{ "data": "NazevSkupinaPrav" }
+			],
+			"rowCallback": function (row, data) {
+				$(row).attr('title', '<small><b>@Localizer["TabAllRightsTooltipApplicationDescription"]</b> ' + data.PopisAplikace + '<hr /><b>@Localizer["TabAllRightsTooltipRightsDescription"]</b> ' + data.PopisSkupinaPrav + '<hr /><b>@Localizer["TabAllRightsTooltipRightsApproves"]</b> ' + data.PravoSchvaluje + '</small>');
+				$(row).tooltip({
+					"delay": 0,
+					"track": true,
+					"fade": 250,
+					content: function () {
+						return $(this).prop('title'); // Kvůli html v title
+					}
+				});
+			}
+		});
+
+		$("#datumPozadavku").mask("99.99.9999", { placeholder: "dd.mm.yyyy" })
+			.datepicker({
+				dateFormat: "dd.mm.yy"
+			})
+			.datepicker($.datepicker.regional["cs"]);
+
+		$('#blokPravaPodrizenychOsobOpen').click(function () {
+			$('#blokPravaPodrizenychOsobOpen').hide();
+			$('#blokPravaPodrizenychOsobClose').show();
+			$('#blokPravaPodrizenychOsob').show();
+			dataPodrizeneOsoby.ajax.url('data/common/podrizene-osoby?from=vyhledavani').load();
+			return false;
+		});
+		$('#blokPravaPodrizenychOsobClose').click(function () {
+			$('#blokPravaPodrizenychOsobClose').hide();
+			$('#blokPravaPodrizenychOsobOpen').show();
+			$('#blokPravaPodrizenychOsob').hide();
+			return false;
+		});
+		$('#blokPravaPodrizenychOsobNadpis').click(function () {
+			if ($('#blokPravaPodrizenychOsob').is(':visible')) {
+				$('#blokPravaPodrizenychOsobClose').click();
+			} else {
+				$('#blokPravaPodrizenychOsobOpen').click();
+			}
+		});
+
+		$('#blokVsechnaPravaOpen').click(function () {
+			$('#blokVsechnaPravaOpen').hide();
+			$('#blokVsechnaPravaClose').show();
+			$('#blokVsechnaPrava').show();
+			dataVsechnaPrava.ajax.url('data/common/aktivni-prava?from=vyhledavani').load();
+			return false;
+		});
+		$('#blokVsechnaPravaClose').click(function () {
+			$('#blokVsechnaPravaClose').hide();
+			$('#blokVsechnaPravaOpen').show();
+			$('#blokVsechnaPrava').hide();
+			return false;
+		});
+		$('#blokVsechnaPravaNadpis').click(function () {
+			if ($('#blokVsechnaPrava').is(':visible')) {
+				$('#blokVsechnaPravaClose').click();
+			} else {
+				$('#blokVsechnaPravaOpen').click();
+			}
+		});
+
+		$('#blokMojePozadavkyOpen').click(function () {
+			$('#blokMojePozadavkyOpen').hide();
+			$('#blokMojePozadavkyClose').show();
+			$('#blokMojePozadavky').show();
+			dataMojePozadavky.ajax.url('data/vyhledavani/moje-pozadavky?from=vyhledavani&dt=' + $('#datumPozadavku').val() + '&stav=' + MojePozadavkyStav()).load();
+			return false;
+		});
+		$('#blokMojePozadavkyClose').click(function () {
+			$('#blokMojePozadavkyClose').hide();
+			$('#blokMojePozadavkyOpen').show();
+			$('#blokMojePozadavky').hide();
+			return false;
+		});
+		$('#blokMojePozadavkyNadpis').click(function () {
+			if ($('#blokMojePozadavky').is(':visible')) {
+				$('#blokMojePozadavkyClose').click();
+			} else {
+				$('#blokMojePozadavkyOpen').click();
+			}
+		});
+
+		$('#dialogHesla').dialog({
+			autoOpen: false,
+			width: 550,
+			buttons: [
+				{
+					text: '@Localizer["BtnClose"]',
+					click: function () {
+						$(this).dialog("close");
+					}
+				}
+			]
+		});
+
+		$("[title]").tooltip().mouseleave(function () {
+			$(this).tooltip("close");
+		});
+	});
+
+	function MojePozadavkyStav() {
+		var chCekaNaSchvaleni = ($('#chCekaNaSchvaleni').is(':checked') ? 1 : 0);
+		var chCekaNaRealizaci = ($('#chCekaNaRealizaci').is(':checked') ? 1 : 0);
+		var chPripraveno = ($('#chPripraveno').is(':checked') ? 1 : 0);
+		var chRealizovano = ($('#chRealizovano').is(':checked') ? 1 : 0);
+		var chZamitnuto = ($('#chZamitnuto').is(':checked') ? 1 : 0);
+
+		return '' + chCekaNaSchvaleni + chCekaNaRealizaci + chPripraveno + chRealizovano + chZamitnuto;
+	}
+
+	function FormatovatDatum(dt) {
+		return dt.substring(0, dt.indexOf(" "));
+	}
+
+	function FormatovatPlatnost(dt) {
+		var text = FormatovatDatum(dt);
+		if (text == '1.1.1900') { text = '@Localizer["UnlimitedValidity"]'; }
+		return text;
+	}
+
+	function ZobrazitHesla(obj) {
+		var id = $(obj).closest('tr').attr('id');
+		$.ajax({
+			url: 'data/vyhledavani/hesla-osoby',
+			type: 'post',
+			data: {
+				osoba: id
+			},
+			headers: {
+				RequestVerificationToken: '@requestToken'
+			},
+			dataType: 'text',
+			success: function (data) {
+				var udaje = data.substring(1);
+				$('#zobrazHesla').html(udaje);
+				$("#dialogHesla").dialog("open");
+			}
+		});
+	}
+</script>
+
+<div class="main-box">
+	<div class="main-title">
+		<h2>@ViewData["Title"]</h2>
+	</div>
+
+	<div class="search-form-part">
+		<div class="part">
+			<div class="part-header">
+				<a href="#" class="packer open" style="display: none;" id="blokMojePozadavkyClose">-</a>
+				<a href="#" class="packer" id="blokMojePozadavkyOpen">+</a>
+				<h3 id="blokMojePozadavkyNadpis" style="cursor:pointer;">@Localizer["MyRightsHeader"]</h3>
+			</div>
+			<!-- nasledujici div.part-content schovavat podle a.packer -->
+			<div id="blokMojePozadavky" style="display: none;">
+
+				<div class="part-content clearfix">
+					<div class="i inline-block" style="margin-right: 20px; margin-bottom: 10px;">
+						<label for="chCekaNaSchvaleni">
+							<input type="checkbox" id="chCekaNaSchvaleni" value="0" checked />
+							@Localizer["FilerWaitingForApprove"]
+						</label>
+					</div>
+					<div class="i inline-block" style="margin-right: 20px; margin-bottom: 10px;">
+						<label for="chCekaNaRealizaci">
+							<input type="checkbox" id="chCekaNaRealizaci" value="0" checked />
+							@Localizer["FilerWaitingForRealization"]
+						</label>
+					</div>
+					<div class="i inline-block" style="margin-right: 20px; margin-bottom: 10px;">
+						<label for="chPripraveno">
+							<input type="checkbox" id="chPripraveno" value="0" />
+							@Localizer["FilerReady"]
+						</label>
+					</div>
+					<div class="i inline-block" style="margin-right: 20px; margin-bottom: 10px;">
+						<label for="chRealizovano">
+							<input type="checkbox" id="chRealizovano" value="0" />
+							@Localizer["FilerDone"]
+						</label>
+					</div>
+					<div class="i inline-block" style="margin-right: 20px; margin-bottom: 10px;">
+						<label for="chZamitnuto">
+							<input type="checkbox" id="chZamitnuto" value="0" />
+							@Localizer["FilerDenied"]
+						</label>
+					</div>
+					<div class="i inline-block" style="margin-bottom: 10px;">
+						<label for="datumPozadavku">
+							@Localizer["FilerDate"]
+						</label>
+						<input type="text" id="datumPozadavku" style="width:90px;" />
+					</div>
+					<table class="table-3cols" id="dataMojePozadavky">
+						<thead>
+							<tr>
+								<th>@Localizer["TabRequestsNo"]</th>
+								<th>@Localizer["TabRequestsPerson"]</th>
+								<th>@Localizer["TabRequestsFirstName"]</th>
+								<th>@Localizer["TabRequestsLastName"]</th>
+								<th>@Localizer["TabRequestsCompany"]</th>
+								<th>@Localizer["TabRequestsApplication"]</th>
+								<th>@Localizer["TabRequestsRight"]</th>
+								<th>@Localizer["TabRequestsStatus"]</th>
+							</tr>
+						</thead>
+					</table>
+
+				</div>
+
+			</div>
+		</div>
+	</div>
+
+	<div class="search-form-part">
+		<div class="part">
+			<div class="part-header">
+				<a href="#" class="packer open" style="display: none;" id="blokPravaPodrizenychOsobClose">-</a>
+				<a href="#" class="packer" id="blokPravaPodrizenychOsobOpen">+</a>
+				<h3 id="blokPravaPodrizenychOsobNadpis" style="cursor:pointer;">@Localizer["PersonsRights"]</h3>
+			</div>
+			<!-- nasledujici div.part-content schovavat podle a.packer -->
+			<div id="blokPravaPodrizenychOsob" style="display: none;">
+				<div class="part-content clearfix">
+					<table class="table-3cols" id="dataPodrizeneOsoby">
+						<thead>
+							<tr>
+								<th>
+									@Localizer["TabPersonsNo"]
+								</th>
+								<th>
+									@Localizer["TabPersonsCompany"]
+								</th>
+								<th>
+									@Localizer["TabPersonsFirstName"]
+								</th>
+								<th>
+									@Localizer["TabPersonsLastName"]
+								</th>
+								<th>
+								</th>
+							</tr>
+						</thead>
+					</table>
+				</div>
+				<div class="part-content clearfix">
+					<table class="table-3cols" id="dataPravaOsoby">
+						<thead>
+							<tr>
+								<th>
+									@Localizer["TabPersonRightsCompany"]
+								</th>
+								<th>
+									@Localizer["TabPersonRightsApplication"]
+								</th>
+								<th>
+									@Localizer["TabPersonRightsRight"]
+								</th>
+							</tr>
+						</thead>
+					</table>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div class="search-form-part">
+		<div class="part">
+			<div class="part-header">
+				<a href="#" class="packer open" style="display: none;" id="blokVsechnaPravaClose">-</a>
+				<a href="#" class="packer" id="blokVsechnaPravaOpen">+</a>
+				<h3 id="blokVsechnaPravaNadpis" style="cursor:pointer;">@Localizer["AllRights"]</h3>
+			</div>
+			<!-- nasledujici div.part-content schovavat podle a.packer -->
+			<div id="blokVsechnaPrava" style="display: none;">
+				<div class="part-content clearfix">
+					<table class="table-3cols" id="dataVsechnaPrava">
+						<thead>
+							<tr>
+								<th>
+									@Localizer["AllRightsTabCompany"]
+								</th>
+								<th>
+									@Localizer["AllRightsTabApplication"]
+								</th>
+								<th>
+									@Localizer["AllRightsTabRight"]
+								</th>
+							</tr>
+						</thead>
+					</table>
+				</div>
+			</div>
+		</div>
+	</div>
+
+</div>
+
+<div id="dialogHesla" title="@Localizer["DialogDefaultPasswordsTitle"]">
+	<p>@Localizer["DialogDefaultPasswordsText"]<br /></p><div id="zobrazHesla"></div>
+</div>

@@ -1,0 +1,62 @@
+{
+    "HeaderText": {
+        "Values": {
+            "cs-CZ": "Vítejte v aplikaci Práva. Najdete zde vše, co budete potřebovat, abyste se mohli postarat o svá práva i o práva vašich kolegů.<br />Pokud si nebudete s něčím vědět rady, kolegové z HelpDesku vám rádi pomůžou."
+        }
+    },
+    "DelegationFrom": {
+        "Values": {
+            "cs-CZ": "Máte předány pravomoce od"
+        }
+    },
+    "DelegationUnlimited": {
+        "Values": {
+            "cs-CZ": "neomezeno"
+        }
+    },
+    "BlockRequestRights": {
+        "Values": {
+            "cs-CZ": "Zažádat <br />o práva"
+        }
+    },
+    "BlockApproveRights": {
+        "Values": {
+            "cs-CZ": "Schválit <br />práva"
+        }
+    },
+    "BlockCancelRights": {
+        "Values": {
+            "cs-CZ": "Zrušit <br />práva"
+        }
+    },
+    "BlockDelegateRights": {
+        "Values": {
+            "cs-CZ": "Delegace <br />práv"
+        }
+    },
+    "BlockMyRights": {
+        "Values": {
+            "cs-CZ": "Moje práva"
+        }
+    },
+    "BlockSearch": {
+        "Values": {
+            "cs-CZ": "Vyhledávání"
+        }
+    },
+    "BlockCovid": {
+        "Values": {
+            "cs-CZ": "Test <br />COVID"
+        }
+    },
+    "BlockVpn": {
+        "Values": {
+            "cs-CZ": "VPN"
+        }
+    },
+    "BlockDatabase": {
+        "Values": {
+            "cs-CZ": "Databáze"
+        }
+    }
+}

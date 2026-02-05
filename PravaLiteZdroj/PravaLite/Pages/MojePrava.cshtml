@@ -1,0 +1,108 @@
+﻿@page "~/moje-prava"
+@using Microsoft.AspNetCore.Mvc.Localization
+@inject IViewLocalizer Localizer
+@model PravaLite.Pages.MojePrava
+@{
+    ViewData["Title"] = Localizer["Title"].Value;
+    ViewData["HeadText"] = Localizer["HeaderText"];
+}
+
+<script type="text/javascript">
+    $(function () {
+        var dataMojePrava = $('#dataMojePrava').DataTable({
+            "info": false,
+            "searching": true,
+            "scrollY": "400px",
+            "scrollCollapse": true,
+            "paging": false,
+            "bLengthChange": false,
+            "language": {
+                "url": "js/datatables-language-cz.json"
+            },
+            "ajax": 'data/moje-prava/prava-osoby',
+            "columns": [
+                { "data": "Firma" },
+                { "data": "NazevAplikace" },
+                { "data": "NazevSkupinaPrav" }
+            ],
+            "rowCallback": function (row, data) {
+                $(row).attr('title', '<small><b>@Localizer["RightsTabTooltipDescription"]</b> ' + data.PopisAplikace + '</small>');
+                $(row).tooltip({
+                    "delay": 0,
+                    "track": true,
+                    "fade": 250,
+                    content: function () {
+                        return $(this).prop('title'); // Kvůli html v title
+                    }
+                });
+            }
+        });
+
+        $('#dataMojePrava tbody').on('click', 'td.details-control', function (event) {
+            event.preventDefault();
+            event.stopPropagation();
+        });
+
+        $('#dataMojePrava tbody').on('click', 'td.details-control', function () {
+            var tr = $(this).closest('tr');
+            var row = dataMojePrava.row(tr);
+
+            if (row.child.isShown()) {
+                // Detail otevřen, zavřít
+                row.child.hide();
+                tr.removeClass('shown');
+            }
+            else {
+                // Otevřít detail
+                row.child(formatDetailPrava(row.data())).show();
+                tr.addClass('shown');
+                // Zakázat klikání na detail
+                row.child().on('click', function (event) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                });
+            }
+        });
+
+        function formatDetailPrava(d) {
+            return '<i>' + d.PopisAplikace + '</i>';
+        }
+
+        $("[title]").tooltip().mouseleave(function () {
+            $(this).tooltip("close");
+        });
+    });
+</script>
+
+<div class="main-box">
+    <div class="main-title">
+        <h2>@ViewData["Title"]</h2>
+    </div>
+
+    <div class="part">
+        <div class="part-header-person">
+            <h3>@Model.Jmeno - @Model.Prijmeni (@Model.Oscis)</h3>
+            <p>@Model.Oddeleni - @Model.Funkce</p>
+        </div>
+        <div class="part-content clearfix">
+
+            <table class="table-3cols" id="dataMojePrava">
+                <thead>
+                    <tr>
+                        <th>
+                            @Localizer["RightsTabCompany"]
+                        </th>
+                        <th>
+                            @Localizer["RightsTabApplication"]
+                        </th>
+                        <th>
+                            @Localizer["RightsTabRight"]
+                        </th>
+                    </tr>
+                </thead>
+            </table>
+
+        </div>
+    </div>
+
+</div>

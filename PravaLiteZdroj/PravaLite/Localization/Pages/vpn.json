@@ -1,0 +1,92 @@
+{
+  "Title": {
+    "Values": {
+      "cs-CZ": "VPN"
+    }
+  },
+  "HeaderText": {
+    "Values": {
+      "cs-CZ": "Nějaký header text o tom co tady s tím ..."
+    }
+  },
+  "VpnHeader": {
+    "Values": {
+      "cs-CZ": "Zapnutí VPN externistům"
+    }
+  },
+  "VpnInfo": {
+    "Values": {
+      "cs-CZ": "Vyberte ze seznamu externistu pro kterého požadujete zapnutí VPN a níže zadejte podrobnosti."
+    }
+  },
+  "VpnTabNo": {
+    "Values": {
+      "cs-CZ": "Os.č."
+    }
+  },
+  "VpnTabCompany": {
+    "Values": {
+      "cs-CZ": "Firma"
+    }
+  },
+  "VpnTabFirstName": {
+    "Values": {
+      "cs-CZ": "Jméno"
+    }
+  },
+  "VpnTabLastName": {
+    "Values": {
+      "cs-CZ": "Příjmení"
+    }
+  },
+  "VpnTabTooltipCompany": {
+    "Values": {
+      "cs-CZ": "Firma:"
+    }
+  },
+  "VpnTabTooltipDepartment": {
+    "Values": {
+      "cs-CZ": "Oddělení:"
+    }
+  },
+  "VpnTabTooltipFunction": {
+    "Values": {
+      "cs-CZ": "Funkce:"
+    }
+  },
+  "MessageBoxError": {
+    "Values": {
+      "cs-CZ": "Došlo k chybě"
+    }
+  },
+  "MessageBoxPersonDateError": {
+    "Values": {
+      "cs-CZ": "Nebyla vybrána osoba nebo bylo zadáno chybné nastavení!"
+    }
+  },
+  "VpnEnableHeader": {
+    "Values": {
+      "cs-CZ": "Nastavení"
+    }
+  },
+  "VpnEnableDateTo": {
+    "Values": {
+      "cs-CZ": "Zapnuto do data"
+    }
+  },
+  "VpnEnableTimeTo": {
+    "Values": {
+      "cs-CZ": "Zapnuto do času"
+    }
+  },
+  "VpnEnableNote": {
+    "Values": {
+      "cs-CZ": "Poznámka"
+    }
+  },
+  "BtnVpnEnable": {
+    "Values": {
+      "cs-CZ": "Povolit VPN"
+    }
+  }
+}
